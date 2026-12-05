@@ -482,7 +482,29 @@ function bkMenu(){
     <button data-k="done" class="yes">Xong ✓</button>
     <button data-k="down">⤓ Tải bản sao lưu về máy<small>Một file chứa cả chữ lẫn ảnh</small></button>
     <button data-k="file">⤒ Mở bản sao lưu từ máy</button>
-    <button data-k="hist">↺ Quay lại bản cũ<small>Máy chủ tự cất bản cũ mỗi lần sửa</small></button></div>`;
+    <button data-k="hist">↺ Quay lại bản cũ<small>Máy chủ tự cất bản cũ mỗi lần sửa</small></button>
+    <button data-k="pw">🔑 Đổi mật khẩu</button></div>`;
+}
+function showPw(){ // đổi mật khẩu của tài khoản đang đăng nhập
+  $("bk-q").textContent="Đổi mật khẩu";
+  $("bk-body").innerHTML=`<form id="pw-f" autocomplete="on">
+    <input type="email" autocomplete="username" readonly tabindex="-1" aria-label="Tài khoản" placeholder="Tài khoản đang đăng nhập">
+    <input type="password" id="pw-1" placeholder="Mật khẩu mới (ít nhất 8 ký tự)" autocomplete="new-password" minlength="8" required>
+    <input type="password" id="pw-2" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" minlength="8" required>
+    <div class="lg-err" id="pw-err"></div>
+    <div class="bk-list"><button class="yes" type="submit" id="pw-ok">Đổi mật khẩu</button><button type="button" data-k="menu">‹ Quay lại</button></div></form>`;
+  sb.auth.getUser().then(({data})=>{const u=data&&data.user; if(u) $("pw-f").querySelector("[type=email]").value=u.email||""}).catch(()=>{});
+  $("pw-1").focus();
+  $("pw-f").onsubmit=async e=>{
+    e.preventDefault(); const a=$("pw-1").value, b=$("pw-2").value, err=$("pw-err");
+    if(a.length<8){err.textContent="Mật khẩu cần ít nhất 8 ký tự.";return}
+    if(a!==b){err.textContent="Hai lần nhập chưa giống nhau.";return}
+    $("pw-ok").disabled=true; err.textContent="";
+    let error; try{({error}=await sb.auth.updateUser({password:a}))}catch(x){error=x}
+    $("pw-ok").disabled=false;
+    if(error){err.textContent=/same|different/i.test(error.message||"")?"Mật khẩu mới phải khác mật khẩu cũ.":/weak|short|character/i.test(error.message||"")?"Mật khẩu yếu quá, thử dài hơn và có cả chữ lẫn số.":/reauth|nonce|recent/i.test(error.message||"")?"Cần đăng nhập lại rồi đổi ngay sau đó.":"Chưa đổi được — thử lại sau nhé.";return}
+    closeBk(); say("Đã đổi mật khẩu ✓ Lần sau đăng nhập bằng mật khẩu mới");
+  };
 }
 function openBk(){if(BK.classList.contains("open"))return; bkMenu(); BK.classList.add("open"); ovOpen("bk",()=>BK.classList.remove("open"))}
 const closeBk=()=>ovClose("bk");
@@ -506,6 +528,7 @@ $("bk-body").onclick=async e=>{
   else if(k==="down") backupDownload(b);
   else if(k==="file") $("bk-file").click();
   else if(k==="hist") showHistory();
+  else if(k==="pw") showPw();
   else if(k==="r") restoreVersion(+b.dataset.stt);
 };
 async function backupDownload(b){

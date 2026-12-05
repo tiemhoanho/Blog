@@ -245,6 +245,9 @@
   .bk-list .yes{background:var(--navy);border-color:var(--navy);color:#fff;text-align:center}
   .bk-list small{display:block;font-size:15px;color:var(--soft)}
   .bk-hist{max-height:min(52vh,420px);overflow:auto;padding:2px}
+  #pw-f input{display:block;width:100%;font:inherit;font-size:18px;margin-top:10px;padding:8px 12px;border:1.5px solid #d8c9ad;border-radius:8px;background:#fff;color:var(--ink)}
+  #pw-f input[readonly]{background:transparent;color:var(--soft)}
+  #pw-f input:focus{outline:3px solid var(--sun);outline-offset:1px}
   .bk-note{margin-top:12px;font-size:17px;color:var(--soft);line-height:1.4}
   .ask-row button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   .ask-box input{display:block;width:100%;font:inherit;font-size:18px;margin-top:10px;padding:8px 12px;border:1.5px solid #d8c9ad;border-radius:8px;background:#fff;color:var(--ink)}
