@@ -43,7 +43,7 @@
     box-shadow:inset 26px 0 0 #efe5d0;padding:48px 56px 64px 96px;transform-origin:left center;backface-visibility:hidden;
     background-image:linear-gradient(90deg,transparent 70px,#efb8a8 70px 72px,transparent 72px),repeating-linear-gradient(transparent 0 35px,#e9dfc9 35px 36px);}
   .sheet.show{display:flex}
-  .pagehead{display:flex;justify-content:flex-end;font-size:20px;color:var(--soft);margin-bottom:24px}
+  .pagehead{min-height:30px;display:flex;justify-content:flex-end;font-size:20px;color:var(--soft);margin-bottom:24px}
   /* góc giấy gấp: bấm để sang trang */
   .curl{position:absolute;right:0;bottom:0;width:74px;height:74px;cursor:pointer;z-index:997;border-radius:0 0 18px 0;
     background:linear-gradient(135deg,transparent 50%,#e4d7bf 50%,#f6efe1 64%,#d9caae 100%);filter:drop-shadow(-3px -3px 3px rgba(0,0,0,.12));transition:.25s}
@@ -246,12 +246,6 @@
     <div class="pages" id="pages"></div>
   </div>
 
-  <!-- chuyển trang -->
-  <div class="pager" id="pager">
-    <button id="prev">‹ trang trước</button>
-    <span id="pno"></span>
-    <button id="next">trang sau ›</button>
-  </div>
  </div>
 </div>
 
@@ -269,7 +263,6 @@
       <div class="photo"><span class="tape t-sun"></span><img data-hoa alt=""><span class="cap">em ✿</span></div>
       <p>Xin chào! Em thích vẽ, móc len và chụp mấy thứ nhỏ xíu quanh mình. Cuốn sổ này là chỗ em dán hết mọi thứ vào — lộn xộn một chút nhưng là của em.</p>
     </div>
-    <footer id="foot">— hết trang —</footer>
 </div>
 
 <!-- thanh công cụ khi chỉnh sửa -->
@@ -426,11 +419,12 @@ function render(){
   for(let p=0;p<n;p++){
     const sh=document.createElement("section"); sh.className="sheet";
     if(p===0) sh.append($("head"));
-    else{const h=mk("pagehead");h.textContent="— trang "+(p+1)+" —";sh.append(h)}
+    else sh.append(mk("pagehead"))
     const b=mk("board"); b.dataset.p=p;
     state.items.filter(i=>(i.page||0)===p).forEach(i=>b.append(makeItem(i)));
     sh.append(b);
-    if(p===0) sh.append($("about"),$("foot"));
+    if(p===0) sh.append($("about"));
+    const ft=document.createElement("footer"); ft.textContent="trang "+(p+1)+" / "+n; sh.append(ft);
     if(p<n-1){const c=mk("curl"); c.title="Sang trang"; c.onclick=()=>go(p+1); sh.append(c)}
     sheets.push(sh);
   }
@@ -449,13 +443,12 @@ function layout(){
   const vw=document.documentElement.clientWidth, mobile=vw<820;
   const vh=Math.min(innerHeight,document.documentElement.clientHeight,vv?vv.height*vv.scale:innerHeight);
   document.body.classList.toggle("mobile",mobile);
-  P=mobile?{l:14,r:14,t:250,b:120}:{l:285,r:285,t:70,b:110};
+  P=mobile?{l:14,r:14,t:250,b:30}:{l:285,r:285,t:70,b:60};
   const W=PAGE_W+P.l+P.r, H=PAGE_H+P.t+P.b;
   // điện thoại: vừa cả chiều rộng lẫn chiều cao (không cuộn); máy tính: vừa chiều rộng, cuộn dọc như cũ
   S=mobile?Math.min(1,vw/W,(vh-6)/H):Math.min(1,vw/W);
   document.documentElement.classList.toggle("fit",mobile);
   book.style.left=P.l+"px"; book.style.top=P.t+"px";
-  const pg=$("pager"); pg.style.left=P.l+"px"; pg.style.width=PAGE_W+"px"; pg.style.top=(P.t+PAGE_H+(mobile?28:20))+"px";
   scene.style.width=W+"px"; scene.style.height=H+"px";
   scene.style.transform=`scale(${S})`; scene.style.setProperty("--s",S);
   stage.style.width=W*S+"px"; stage.style.height=H*S+"px";
@@ -465,8 +458,6 @@ window.visualViewport?.addEventListener("resize",layout);
 
 /* ---------- sang trang (không hiệu ứng) ---------- */
 function updatePager(){
-  $("pno").textContent=(idx+1)+" / "+sheets.length;
-  $("prev").disabled=idx===0; $("next").disabled=idx===sheets.length-1;
 }
 function go(n){
   if(n<0||n>=sheets.length||n===idx) return;
@@ -474,8 +465,6 @@ function go(n){
   sheets[idx].classList.remove("show"); sheets[n].classList.add("show");
   idx=n; updatePager();
 }
-$("prev").onclick=()=>go(idx-1);
-$("next").onclick=()=>go(idx+1);
 addEventListener("keydown",e=>{
   if(R.classList.contains("open")||$("ask").classList.contains("open")||$("login").classList.contains("open")||document.activeElement?.isContentEditable) return;
   if(e.key==="ArrowRight") go(idx+1);
