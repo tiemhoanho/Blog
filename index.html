@@ -124,7 +124,7 @@
   .sign svg{width:80%;margin:-6px auto 4px}
   .flower{width:96px;right:-46px;top:-44px;--r:rotate(14deg)}
   .pencil{width:300px;right:-215px;top:120px;--r:rotate(-60deg);cursor:pointer;z-index:2}
-  .eraser{width:90px;right:-150px;top:1010px;--r:rotate(24deg)}
+  .eraser{width:90px;right:-250px;top:215px;--r:rotate(24deg)}
   /* ba món để thêm đồ (chủ sổ bấm vào): xấp ảnh, giấy trắng để vẽ, tập giấy nhớ */
   .add-photo{width:165px;right:-240px;top:330px;--r:rotate(7deg)}
   .add-paper{width:175px;right:-250px;top:555px;--r:rotate(-6deg)}
@@ -188,6 +188,7 @@
   .h-del{top:calc(var(--hs) / -2 - 6px);right:calc(var(--hs) / -2 - 6px);background:#c0504d;cursor:pointer}
   .h-rot{top:calc(var(--hs) * -1.7);left:50%;margin-left:calc(var(--hs) / -2);cursor:grab}
   .h-size{bottom:calc(var(--hs) / -2 - 6px);right:calc(var(--hs) / -2 - 6px);cursor:nwse-resize}
+  .h-pen{bottom:calc(var(--hs) / -2 - 6px);left:calc(var(--hs) / -2 - 6px);background:var(--sun);color:var(--ink);cursor:pointer}
 
 
   /* ===== đọc bài ===== */
@@ -713,6 +714,7 @@ function makeItem(it){
     d.append(field("span","label","label",it.label,"nhãn"), field("span","txt","text",it.text,"viết gì đó…"), field("small","","date",it.date,"ngày"));
   }
   for(const [c,s] of [["h-del","×"],["h-rot","⟳"],["h-size","⤡"]]){const h=document.createElement("span");h.className="h "+c;h.textContent=s;d.append(h)}
+  if(it.kind==="photo"&&it.type==="ve"&&it.src){const h=document.createElement("span");h.className="h h-pen";h.textContent="✎";h.title="Vẽ tiếp";d.append(h)} // tranh vẽ: mở lại bảng vẽ để vẽ tiếp
   place(d,it);
   return d;
 }
@@ -834,9 +836,12 @@ function select(d){
 }
 function removeItem(id){
   const it=find(id); state.items=state.items.filter(i=>i.id!==id); save(); render();
-  if(!it||!it.src||!sb) return;
-  if(it.src.startsWith("bimat/")){sb.storage.from("bimat").remove([it.src.slice(6)]).catch(()=>{});return}
-  const path=it.src.split("/object/public/"+BUCKET+"/")[1];
+  if(it) removeFile(it.src);
+}
+function removeFile(src){ // xoá ảnh đã tải lên kho (khi bỏ món, hoặc khi tranh vẽ tiếp được lưu thành ảnh mới)
+  if(!src||!sb) return;
+  if(src.startsWith("bimat/")){sb.storage.from("bimat").remove([src.slice(6)]).catch(()=>{});return}
+  const path=src.split("/object/public/"+BUCKET+"/")[1];
   if(path) sb.storage.from(BUCKET).remove([decodeURIComponent(path)]).catch(()=>{});
 }
 
@@ -846,6 +851,7 @@ pagesEl.addEventListener("pointerdown",e=>{
   const d=e.target.closest(".item"); if(!d){select(null);return}
   const it=find(d.dataset.id);
   if(e.target.classList.contains("h-del")){ask("Bỏ món này khỏi trang?").then(ok=>{if(ok)removeItem(it.id)});return}
+  if(e.target.classList.contains("h-pen")){e.preventDefault();openDraw(it.id);return}
   const mode=e.target.classList.contains("h-rot")?"rot":e.target.classList.contains("h-size")?"size":"move";
   // món đã chọn + bấm vào chữ => sửa chữ, không kéo
   if(mode==="move"&&d.classList.contains("sel")&&e.target.closest("[data-f]")) return;
@@ -999,6 +1005,7 @@ let snap=null; // ảnh chụp sẵn sau lần đổ màu / xoá gần nhất đ
 const under=document.createElement("canvas");
 const PRESET=[["Nâu mực","#3a2c20"],["Xanh đêm","#2f3b5a"],["Đỏ gạch","#c0504d"],["Cam đất","#d9783a"],["Vàng đèn","#e8b23a"],["Xanh lá","#6f9a4a"],["Xanh trời","#4a78a8"],["Tím hoa","#8a6bb0"],["Hồng phấn","#e58fa0"],["Nâu gỗ","#8b5a3c"],["Trắng","#ffffff"]];
 const hasInk=()=>acts.length>0;
+let drTarget=null, base=null; // đang vẽ tiếp tranh nào trong sổ (id), và ảnh nền của tranh đó
 function drStyle(st){
   cx.lineCap="round"; cx.lineJoin="round";
   cx.globalAlpha=st.tool==="highlighter"?.35:1;
@@ -1034,7 +1041,7 @@ function drSnap(){const c=document.createElement("canvas");c.width=cv.width;c.he
 function drRedraw(){
   let from=0; cx.globalAlpha=1;
   if(snap&&snap.n<=acts.length&&snap.c.width===cv.width&&snap.c.height===cv.height){cx.drawImage(snap.c,0,0);from=snap.n}
-  else {snap=null;cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height)}
+  else {snap=null;cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);if(base)cx.drawImage(base,0,0)}
   for(let i=from;i<acts.length;i++){drApply(acts[i]); if(acts[i].t!=="s") drSnap()}
   drHist();
 }
@@ -1042,7 +1049,7 @@ function drHist(){$("dr-undo").disabled=!acts.length;$("dr-redo").disabled=!redo
 function drPush(a){acts.push(a);redo=[];drHist()}
 // giấy ngang trên máy tính, giấy dọc trên điện thoại cầm dọc; chỉ đổi khi giấy còn trắng
 function drOrient(){
-  if(acts.length||redo.length||cur) return;
+  if(acts.length||redo.length||cur||drTarget) return;
   const tall=innerWidth<640&&innerHeight>innerWidth, w=tall?900:1500, h=tall?1200:1000;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;snap=null;drRedraw()}
 }
@@ -1052,13 +1059,34 @@ function drFit(){
   cv.style.width=Math.floor(cv.width*k)+"px"; cv.style.height=Math.floor(cv.height*k)+"px";
 }
 const drRO=new ResizeObserver(drFit); drRO.observe($("dr-area"));
-function openDraw(){
+function drReset(){acts=[];redo=[];snap=null;cur=null;pend=null;drTarget=null;base=null;cv.width=cv.width;drOrient();drRedraw()}
+// mở bảng vẽ: không có target = giấy trắng; có target = id của tranh vẽ trong sổ để vẽ tiếp
+async function openDraw(target){
   if(DR.classList.contains("open")) return;
+  target=typeof target==="string"?target:null;
+  if(target!==drTarget){
+    if(acts.length&&!(await ask("Bản vẽ đang dở (chưa dán) sẽ bị bỏ. Vẫn mở?"))) return;
+    drReset();
+    if(target){
+      const it=find(target); if(!it||!it.src) return;
+      say("đang mở tranh…");
+      try{
+        const img=new Image(); img.crossOrigin="anonymous"; img.src=srcOf(it.src); await img.decode();
+        const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+        cv.width=Math.round(img.naturalWidth*k); cv.height=Math.round(img.naturalHeight*k);
+        base=document.createElement("canvas"); base.width=cv.width; base.height=cv.height;
+        const g=base.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height); g.drawImage(img,0,0,cv.width,cv.height);
+        g.getImageData(0,0,1,1); // thử đọc: ảnh không cho phép thì báo lỗi ngay ở đây
+        drTarget=target; drRedraw();
+      }catch(err){drReset();say("Chưa mở được tranh này để vẽ tiếp — thử lại nhé.");return}
+    }
+  }
+  $("dr-paste").querySelector("span").textContent=drTarget?"Lưu vào tranh":"Dán vào sổ";
   select(null); DR.classList.add("open"); ovOpen("draw",()=>{DR.classList.remove("open");cur=null;pend=null;$("dr-sheet").classList.remove("open")});
   drZoom.reset();
   drOrient(); drFit(); drHist();
 }
-const closeDraw=()=>ovClose("draw");
+const closeDraw=()=>ovClose("draw"); // đóng tạm: mở lại vẫn còn bản vẽ
 let handMode=false;
 const drZoom=makeZoom($("dr-area"),cv,{max:5,oneFingerPan:()=>handMode,
   onPinch:()=>{pend=null;if(cur){acts.splice(acts.indexOf(cur),1);cur=null;drRedraw()}}}); // 2 ngón = phóng to, bỏ nét vừa chạm
@@ -1125,27 +1153,28 @@ const drUndo=()=>{if(cur||!acts.length)return;redo.push(acts.pop());drRedraw();s
 const drRedo=()=>{if(cur||!redo.length)return;acts.push(redo.pop());drRedraw();say("Đã làm lại")};
 $("dr-undo").onclick=drUndo; $("dr-redo").onclick=drRedo;
 const sheetClose=()=>$("dr-sheet").classList.remove("open");
-$("dr-clear").onclick=()=>{if(!hasInk())return;$("dr-sheet").classList.add("open");$("dr-yes").focus()};
+$("dr-clear").onclick=()=>{if(!hasInk()&&!base)return;$("dr-sheet").classList.add("open");$("dr-yes").focus()};
 $("dr-no").onclick=sheetClose; $("dr-sheet").onclick=e=>{if(e.target===$("dr-sheet"))sheetClose()};
 $("dr-yes").onclick=()=>{const a={t:"c"};drPush(a);drApply(a);drSnap();sheetClose();say("Đã xoá sạch trang vẽ")};
 $("dr-theme").onclick=()=>{const d=DR.classList.toggle("dark");say(d?"Đã bật giao diện tối":"Đã bật giao diện sáng")};
 $("dr-close").onclick=closeDraw; // đóng tạm: mở lại vẫn còn bản vẽ
 const drBlob=type=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("toBlob")),type,.9));
 $("dr-save").onclick=async()=>{
-  if(!hasInk()){say("Vẽ gì đó trước đã nhé ✎");return}
+  if(!hasInk()&&!drTarget){say("Vẽ gì đó trước đã nhé ✎");return}
   const url=URL.createObjectURL(await drBlob("image/png")), a=document.createElement("a");
   a.href=url; a.download="tranh-ve-"+new Date().toLocaleDateString("vi-VN").replace(/\//g,"-")+".png";
   document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000);
   say("Đang tải ảnh PNG về máy…");
 };
 $("dr-paste").onclick=async()=>{
-  if(!hasInk()){say("Vẽ gì đó trước đã nhé ✎");return}
-  const b=$("dr-paste"); b.disabled=true; say("đang dán vào sổ…");
+  if(!hasInk()){say(drTarget?"Chưa vẽ thêm gì nhé ✎":"Vẽ gì đó trước đã nhé ✎");return}
+  const b=$("dr-paste"); b.disabled=true; say(drTarget?"đang lưu tranh…":"đang dán vào sổ…");
   try{
     const src=await upload(await drBlob("image/jpeg")), w=cv.width>cv.height?320:250;
-    closeDraw(); acts=[]; redo=[]; snap=null;
-    add({kind:"photo",type:"ve",src,caption:"",tape:TAPES[Math.floor(Math.random()*4)],w,...spot(w)});
-    say("Đã dán tranh vào sổ ✿");
+    const it=drTarget&&find(drTarget);
+    closeDraw(); drReset();
+    if(it){const old=it.src; it.src=src; save(); render(); removeFile(old); say("Đã lưu tranh vẽ tiếp ✿")}
+    else {add({kind:"photo",type:"ve",src,caption:"",tape:TAPES[Math.floor(Math.random()*4)],w,...spot(w)}); say("Đã dán tranh vào sổ ✿")}
   }catch(err){say("Chưa dán được — thử lại nhé.")}
   b.disabled=false;
 };
