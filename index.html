@@ -237,6 +237,13 @@
   .ask-row button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   .ask-box input{display:block;width:100%;font:inherit;font-size:18px;margin-top:10px;padding:8px 12px;border:1.5px solid #d8c9ad;border-radius:8px;background:#fff;color:var(--ink)}
   .ask-box input:focus{outline:3px solid var(--sun);outline-offset:1px}
+  .lg-pw{position:relative}
+  .lg-pw input{padding-right:48px}
+  .lg-pw button{position:absolute;right:4px;bottom:3px;width:40px;height:36px;display:grid;place-items:center;border:0;background:none;color:var(--soft);cursor:pointer;border-radius:6px}
+  .lg-pw button:hover{color:var(--ink)}
+  .lg-pw button:focus-visible{outline:3px solid var(--sun)}
+  .lg-pw svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .lg-pw .ec,.lg-pw.show .eo{display:none}.lg-pw.show .ec{display:block}
   .lg-err{color:#c0504d;font-size:17px;min-height:22px;margin-top:6px}
   /* ===== sổ bí mật (chỉ chủ shop) ===== */
   .owner .camera,.editing .camera{cursor:pointer}
@@ -479,7 +486,8 @@
   <form class="ask-box" id="login-f">
     <div id="login-q">Chỉ chủ sổ mới chỉnh sửa được</div>
     <input type="email" id="lg-email" placeholder="email" autocomplete="username" required>
-    <input type="password" id="lg-pass" placeholder="mật khẩu" autocomplete="current-password" required>
+    <div class="lg-pw"><input type="password" id="lg-pass" placeholder="mật khẩu" autocomplete="current-password" required>
+      <button type="button" id="lg-eye" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu"><svg class="eo" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ec" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
     <div class="lg-err" id="lg-err" role="alert"></div>
     <div class="ask-row"><button type="button" id="lg-no">thôi</button><button class="yes" type="submit" id="lg-yes">đăng nhập</button></div>
   </form>
@@ -803,7 +811,12 @@ async function onPencil(){
 $("pencil").onclick=onPencil;
 $("pencil").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onPencil()}};
 const LG=$("login");
-function openLogin(){$("lg-err").textContent="";LG.classList.add("open");$("lg-email").focus();ovOpen("login",()=>{LG.classList.remove("open");$("lg-pass").value=""})}
+function showPass(on){ // bật / tắt hiện mật khẩu
+  $("lg-pass").type=on?"text":"password"; $("lg-pass").parentNode.classList.toggle("show",on);
+  const b=$("lg-eye"), l=on?"Ẩn mật khẩu":"Hiện mật khẩu"; b.setAttribute("aria-pressed",on); b.setAttribute("aria-label",l); b.title=l;
+}
+$("lg-eye").onclick=()=>{const p=$("lg-pass"), s=p.selectionStart, e=p.selectionEnd; showPass(p.type==="password"); p.focus(); try{p.setSelectionRange(s,e)}catch(x){}};
+function openLogin(){$("lg-err").textContent="";showPass(false);LG.classList.add("open");$("lg-email").focus();ovOpen("login",()=>{LG.classList.remove("open");$("lg-pass").value="";showPass(false)})}
 const closeLogin=()=>ovClose("login");
 $("lg-no").onclick=closeLogin;
 LG.onclick=e=>{if(e.target===LG)closeLogin()};
