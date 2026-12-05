@@ -25,7 +25,9 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
 
   /* điện thoại: cả tờ giấy vừa khít màn hình, không cuộn lên xuống / trái phải */
-  html.fit,html.fit body{height:100%;overflow:hidden;overscroll-behavior:none}
+  /* điện thoại: không cuộn, nhưng vẫn để trình duyệt cho kéo xuống làm mới trang */
+  html.fit{height:100%;overflow-x:hidden;overflow-y:auto}
+  html.fit body{height:100%;overflow:hidden}
   html.fit body{display:grid;place-items:start center} /* điện thoại: sổ sát mép trên, chỗ dư để dưới đáy (không bị thanh trình duyệt che) */
 
   /* ===== khung cảnh: thiết kế cố định, thu nhỏ theo màn hình để tỉ lệ giống nhau ===== */
@@ -33,7 +35,8 @@
   .scene{position:absolute;top:0;left:0;transform-origin:0 0;--hs:calc(28px / var(--s,1))}
 
   /* ===== cuốn sổ: mỗi tờ giấy cố định 1000 × 1800 ===== */
-  .book{position:absolute;width:1000px;height:1800px;z-index:0;touch-action:pinch-zoom}
+  .book{position:absolute;width:1000px;height:1800px;z-index:0;touch-action:pan-y pinch-zoom} /* vuốt dọc = để trình duyệt làm mới trang; vuốt ngang = sang trang */
+  .editing .book{touch-action:pinch-zoom} /* đang sửa: kéo đồ không làm mới trang nhầm */
   /* mép các trang bên dưới cho có độ dày */
   .book::before,.book::after{content:"";position:absolute;inset:0;border-radius:10px 18px 18px 10px;z-index:-1}
   .book::before{transform:translate(9px,9px);background:#e9dfcb;box-shadow:0 30px 60px -24px rgba(58,44,32,.7)}
@@ -803,6 +806,7 @@ addEventListener("keydown",e=>{
 // vuốt trái / phải trên trang giấy để sang trang
 let sw=null, swiped=false;
 pagesEl.addEventListener("pointerdown",e=>{if(!editing) sw={x:e.clientX,y:e.clientY}});
+addEventListener("pointercancel",()=>{sw=null}); // trình duyệt nhận cử chỉ (vd. kéo xuống làm mới) thì bỏ vuốt
 addEventListener("pointerup",e=>{
   if(!sw) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y; sw=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2){swiped=true;go(dx<0?idx+1:idx-1);setTimeout(()=>swiped=false,50)}
