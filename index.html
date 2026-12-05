@@ -92,6 +92,12 @@
   .about .photo{width:170px;transform:rotate(-4deg);position:relative;flex:none}
   .about .photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
   .about p{flex:1;font-size:22px;line-height:36px}
+  footer{display:flex;justify-content:center;align-items:center;gap:14px;}
+  footer .pg{font:inherit;font-size:30px;line-height:1;width:44px;height:44px;border:none;border-radius:50%;background:none;color:var(--soft);cursor:pointer;transition:.2s}
+  footer .pg:hover:not(:disabled){background:rgba(125,106,85,.12);color:var(--ink)}
+  footer .pg:disabled{visibility:hidden}
+  footer .pg:focus-visible{outline:2px dashed var(--soft)}
+  .mobile footer .pg{font-size:44px;width:64px;height:64px}
   footer{text-align:center;margin-top:46px;color:var(--soft);font-size:18px}
 
   /* ===== đồ vật trên bàn (nằm trong sổ, toạ độ tính từ mép sổ) ===== */
@@ -424,7 +430,10 @@ function render(){
     state.items.filter(i=>(i.page||0)===p).forEach(i=>b.append(makeItem(i)));
     sh.append(b);
     if(p===0) sh.append($("about"));
-    const ft=document.createElement("footer"); ft.textContent="trang "+(p+1)+" / "+n; sh.append(ft);
+    const ft=document.createElement("footer"), arrow=(t,to,lbl)=>{const b=document.createElement("button");b.className="pg";b.textContent=t;b.setAttribute("aria-label",lbl);
+      if(to<0||to>=n) b.disabled=true; else b.onclick=()=>go(to); return b};
+    const num=document.createElement("span"); num.textContent="trang "+(p+1)+" / "+n;
+    ft.append(arrow("‹",p-1,"Trang trước"),num,arrow("›",p+1,"Trang sau")); sh.append(ft);
     if(p<n-1){const c=mk("curl"); c.title="Sang trang"; c.onclick=()=>go(p+1); sh.append(c)}
     sheets.push(sh);
   }
