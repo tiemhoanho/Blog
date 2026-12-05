@@ -107,7 +107,13 @@
   .sign svg{width:80%;margin:-6px auto 4px}
   .flower{width:96px;right:-46px;top:-44px;--r:rotate(14deg)}
   .pencil{width:300px;right:-215px;top:120px;--r:rotate(-60deg);cursor:pointer}
-  .eraser{width:90px;right:-150px;top:600px;--r:rotate(24deg)}
+  .eraser{width:90px;right:-150px;top:1010px;--r:rotate(24deg)}
+  /* ba món để thêm đồ (chủ sổ bấm vào): xấp ảnh, giấy trắng để vẽ, tập giấy nhớ */
+  .add-photo{width:165px;right:-240px;top:330px;--r:rotate(7deg)}
+  .add-paper{width:175px;right:-250px;top:555px;--r:rotate(-6deg)}
+  .add-note{width:125px;right:-215px;top:800px;--r:rotate(5deg)}
+  .owner .addp{cursor:pointer}
+  .addp:focus-visible{outline:3px dashed #fbecd0;outline-offset:6px}
   .hint{position:absolute;right:-250px;top:420px;width:190px;text-align:center;font-size:19px;line-height:1.3;color:#fbecd0;
     text-shadow:0 1px 2px rgba(0,0,0,.45);transform:rotate(-4deg);pointer-events:none;transition:opacity .3s}
   .pencil:focus-visible{outline:3px dashed #fbecd0;outline-offset:6px}
@@ -118,6 +124,9 @@
   .mobile .camera{width:290px;left:24px;top:-235px;--r:rotate(-7deg)}
   .mobile .pencil{width:400px;right:190px;top:-95px;--r:rotate(-9deg)}
   .mobile .eraser{width:130px;right:40px;top:-200px;--r:rotate(18deg)}
+  .mobile .add-photo{width:135px;right:auto;left:345px;top:-238px;--r:rotate(6deg)}
+  .mobile .add-paper{width:140px;right:auto;left:500px;top:-242px;--r:rotate(-5deg)}
+  .mobile .add-note{width:110px;right:auto;left:665px;top:-226px;--r:rotate(4deg)}
   .mobile .hint{right:240px;top:-200px;width:300px;font-size:32px}
   .mobile .sign{display:none}
   /* điện thoại: chữ to hơn cho dễ đọc (trang vẫn giữ tỉ lệ như máy tính) */
@@ -285,6 +294,35 @@
         <text x="110" y="17" font-family="Patrick Hand,cursive" font-size="11" fill="#7a5410">HB · 2B</text>
         <rect x="242" y="1" width="20" height="24" fill="#bdb6aa"/><path d="M247 1V25M252 1V25M257 1V25" stroke="#9d968a" stroke-width="1.2"/>
         <rect x="262" y="2" width="24" height="22" rx="4" fill="#ec9e98"/>
+      </svg></div>
+
+      <!-- xấp ảnh: thêm ảnh -->
+      <div class="prop addp add-photo" id="add-photo" role="button" tabindex="-1" aria-label="Thêm ảnh"><svg viewBox="0 0 160 170">
+        <g transform="rotate(-9 80 85)"><rect x="18" y="14" width="124" height="146" fill="#f4efe6"/><rect x="28" y="24" width="104" height="100" fill="#c9b79c"/></g>
+        <g transform="rotate(4 80 85)"><rect x="18" y="14" width="124" height="146" fill="#fbf8f2"/><rect x="28" y="24" width="104" height="100" fill="#d8c3a0"/></g>
+        <rect x="18" y="12" width="124" height="146" fill="#fff"/>
+        <rect x="28" y="22" width="104" height="100" fill="#a9c4da"/>
+        <circle cx="105" cy="48" r="13" fill="#f2c45a"/>
+        <path d="M28 104 Q60 80 88 98 T132 90 V122 H28Z" fill="#8fae6a"/><path d="M28 112 Q70 100 132 110 V122 H28Z" fill="#6f9150"/>
+        <rect x="56" y="2" width="48" height="16" fill="#eab4a2" opacity=".85" transform="rotate(-4 80 10)"/>
+      </svg></div>
+
+      <!-- giấy trắng: mở bảng vẽ -->
+      <div class="prop addp add-paper" id="add-paper" role="button" tabindex="-1" aria-label="Vẽ tay"><svg viewBox="0 0 170 200">
+        <rect x="12" y="12" width="150" height="182" fill="#ece6da"/>
+        <path d="M6 6 H156 V160 L124 192 H6Z" fill="#fff"/>
+        <path d="M156 160 L124 192 L128 164Z" fill="#e7dfd0"/>
+        <path d="M30 70 q14-22 30-4 t30 0 t30-6" fill="none" stroke="#b9ad9b" stroke-width="2" stroke-linecap="round"/>
+        <path d="M34 112 q20 10 40-2" fill="none" stroke="#d9cfbf" stroke-width="2" stroke-linecap="round"/>
+      </svg></div>
+
+      <!-- tập giấy nhớ: thêm giấy nhớ -->
+      <div class="prop addp add-note" id="add-note" role="button" tabindex="-1" aria-label="Thêm giấy nhớ"><svg viewBox="0 0 120 120">
+        <rect x="14" y="16" width="96" height="96" fill="#f6d5c9" transform="rotate(-6 62 64)"/>
+        <rect x="12" y="14" width="96" height="96" fill="#dfe9c8" transform="rotate(4 60 62)"/>
+        <rect x="10" y="10" width="96" height="96" fill="#fbe8a6"/>
+        <rect x="10" y="10" width="96" height="14" fill="#f3d97f"/>
+        <path d="M24 46 H90 M24 62 H82 M24 78 H70" stroke="#d8bf6a" stroke-width="2" stroke-linecap="round"/>
       </svg></div>
 
       <!-- cục tẩy -->
@@ -796,7 +834,24 @@ async function onCamera(){
   if(!editing){let ss=null; try{({data:{session:ss}}=await sb.auth.getSession())}catch(e){} if(!ss) return}
   openBook(bookMode==="secret"?"pub":"secret");
 }
-try{sb&&sb.auth.onAuthStateChange((ev,ss)=>{document.body.classList.toggle("owner",!!ss);$("camera").tabIndex=ss?0:-1})}catch(e){}
+try{sb&&sb.auth.onAuthStateChange((ev,ss)=>{document.body.classList.toggle("owner",!!ss);
+  ["camera","add-photo","add-paper","add-note"].forEach(id=>$(id).tabIndex=ss?0:-1)})}catch(e){}
+// xấp ảnh / giấy trắng / giấy nhớ trên bàn: chủ sổ bấm để thêm (tự vào chế độ chỉnh sửa); khách bấm không có gì
+function ownerAdd(fn){
+  if(!document.body.classList.contains("owner")) return;
+  if(!loadOk){say("Chưa kết nối được máy chủ — tải lại trang rồi thử nhé.");return}
+  if(!editing) setEditing(true);
+  fn();
+}
+const addActs={
+  "add-photo":()=>{addType="anh";$("file").click()},
+  "add-paper":()=>openDraw(),
+  "add-note":()=>add({kind:"note",type:"viet",color:"y",label:"",text:"",date:new Date().toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"}),w:220,...spot(220)})
+};
+for(const [id,fn] of Object.entries(addActs)){
+  $(id).onclick=()=>ownerAdd(fn);
+  $(id).onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ownerAdd(fn)}};
+}
 $("camera").onclick=onCamera;
 $("camera").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onCamera()}};
 
