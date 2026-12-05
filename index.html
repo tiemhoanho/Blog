@@ -199,14 +199,15 @@
   /* ===== xem ảnh phóng to ===== */
   .zoom{position:fixed;inset:0;z-index:115;display:none;background:rgba(20,12,6,.94)}
   .zoom.open{display:block}
-  .zm-area{position:absolute;inset:0;overflow:hidden;touch-action:none;display:grid;place-items:center;cursor:grab;padding-top:64px}
+  .zm-area{position:absolute;inset:0;overflow:hidden;touch-action:none;display:grid;place-items:center;cursor:grab}
   .zm-in{transform-origin:0 0;will-change:transform}
   .zm-in img{display:block;max-width:94vw;max-height:84vh;user-select:none;-webkit-user-drag:none;pointer-events:none}
   .zm-in svg{display:block;width:min(94vw,110vh);max-height:84vh;pointer-events:none}
-  .zm-bar{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px;background:#fbf6ea;padding:8px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(0,0,0,.7)}
-  .zm-bar button,.dr-z{white-space:nowrap;font:inherit;font-size:20px;min-width:44px;height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #d8c9ad;background:#fff;color:var(--ink);cursor:pointer}
-  .zm-bar button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-  .zm-bar .zm-x{background:var(--navy);border-color:var(--navy);color:#fff}
+  /* nút đóng nằm ở góc trên bên phải của ảnh (luôn trong màn hình khi phóng to) */
+  .zm-x{position:absolute;left:0;top:0;z-index:2;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #fbf6ea;background:var(--navy);color:#fff;
+    font:26px/1 "Patrick Hand",cursive;cursor:pointer;box-shadow:0 6px 16px -4px rgba(0,0,0,.7);display:grid;place-items:center}
+  .zm-x:hover{background:#3a4970}
+  .zm-x:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   .ask{position:fixed;inset:0;z-index:120;display:none;place-items:center;background:rgba(58,44,32,.45);padding:20px}
   .ask.open{display:grid}
   .ask-box{background:var(--paper);max-width:360px;width:100%;padding:24px 24px 18px;border-radius:6px;transform:rotate(-1deg);
@@ -515,12 +516,7 @@
 </div>
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
   <div class="zm-area" id="zm-area"><div class="zm-in" id="zm-in"></div></div>
-  <div class="zm-bar">
-    <button id="zm-out" aria-label="Thu nhỏ">−</button>
-    <button id="zm-fit">vừa màn hình</button>
-    <button id="zm-plus" aria-label="Phóng to">+</button>
-    <button id="zm-x" class="zm-x" aria-label="Đóng">×</button>
-  </div>
+  <button id="zm-x" class="zm-x" aria-label="Đóng" title="Đóng">×</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1143,7 +1139,13 @@ pagesEl.addEventListener("click",e=>{
 });
 R.onclick=e=>{if(e.target===R||e.target.closest(".x"))ovClose("reader")};
 // bấm ảnh trong bài để xem phóng to
-const Z=$("zoom"), zmIn=$("zm-in"), zm=makeZoom($("zm-area"),zmIn,{max:8,doubleTap:true});
+const Z=$("zoom"), zmIn=$("zm-in"), zm=makeZoom($("zm-area"),zmIn,{max:8,doubleTap:true,onChange:()=>zmPlace()});
+function zmPlace(){ // đặt dấu × lên góc trên bên phải của ảnh, không để ra ngoài màn hình
+  if(!Z.classList.contains("open")) return;
+  const r=zmIn.getBoundingClientRect(), x=$("zm-x"), vw=document.documentElement.clientWidth, vh=innerHeight;
+  x.style.left=Math.max(8,Math.min(vw-52,r.right-26))+"px"; x.style.top=Math.max(8,Math.min(vh-52,r.top-18))+"px";
+}
+addEventListener("resize",zmPlace);
 // trong khung xem bài: đưa chuột lên ảnh và cuộn để phóng to dần ngay tại chỗ, kéo để xem chỗ khác
 let rcZoom=null;
 function bindCoverZoom(){
@@ -1157,7 +1159,6 @@ $("rc").onclick=()=>{
   const im=zmIn.querySelector("img"); if(im&&!im.complete) im.onload=()=>zm.reset();
   ovOpen("zoom",()=>Z.classList.remove("open"));
 };
-$("zm-plus").onclick=()=>zm.by(1.6); $("zm-out").onclick=()=>zm.by(1/1.6); $("zm-fit").onclick=()=>zm.reset();
 $("zm-x").onclick=()=>ovClose("zoom");
 // Esc: đóng lớp trên cùng (trừ khi đang hỏi "đồng ý / thôi")
 addEventListener("keydown",e=>{
