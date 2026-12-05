@@ -24,7 +24,7 @@ alter table public.chu_so enable row level security;   -- không có luật nào
 drop policy if exists "ai cung xem" on public.sotay;
 drop policy if exists "chu so them" on public.sotay;
 drop policy if exists "chu so sua"  on public.sotay;
-create policy "ai cung xem" on public.sotay for select using (true);
+create policy "ai cung xem" on public.sotay for select using (id = 1 or public.la_chu_so()); -- id=2 là sổ bí mật (xem so-bi-mat.sql)
 create policy "chu so them" on public.sotay for insert to authenticated with check (public.la_chu_so());
 create policy "chu so sua"  on public.sotay for update to authenticated using (public.la_chu_so()) with check (public.la_chu_so());
 
