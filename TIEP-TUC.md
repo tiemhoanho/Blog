@@ -31,6 +31,9 @@ Trạng thái hiện tại của **phương án 2** (cập nhật 05.12.2026, l�
 - **Vẽ tay (05.12.2026):** trong chế độ chỉnh sửa có nút "+ vẽ tay" mở bảng trắng (6 màu, 3 cỡ nét, tẩy, hoàn tác, xoá hết). "dán vào sổ" tải tranh lên kho `anh` thành một món tranh vẽ; "lưu về máy" tải file PNG.
 - **Sổ bí mật (06.12.2026):** đã đăng nhập thì bấm máy ảnh là mở sổ bí mật (giấy xanh nhạt), không cần bấm bút chì; bấm máy ảnh lần nữa hoặc đăng xuất để về sổ chính. Dữ liệu ở bảng `sotay` dòng id=2, ảnh ở kho riêng tư `bimat` (link tạm 6 giờ). Máy chủ chỉ trả cho chủ sổ, lệnh ở `supabase/so-bi-mat.sql`.
 - **Sao lưu (06.12.2026):** khi đang sửa, bấm băng dính "Đang sửa" mở hộp: Xong ✓ / tải bản sao lưu về máy (file .json chứa cả nội dung lẫn ảnh) / mở bản sao lưu từ máy (ảnh đã mất trên mạng thì tự tải lại từ file) / quay lại bản cũ (bảng `sotay_lichsu`, máy chủ tự cất bản cũ mỗi lần lưu, tối đa 1 bản / 10 phút, giữ 40 bản; lệnh ở `supabase/lich-su.sql`). Xoá món hay vẽ tiếp tranh **không còn xoá ảnh trên kho** để bản cũ vẫn thấy ảnh.
+- **Dọn mã nguồn (06.12.2026):** trang giờ gồm `index.html` (khung HTML), `css/so.css` (giao diện), `js/so.js` (cách hoạt động); ảnh hoa len mẫu là `images/hoa-len.jpg` thay vì nhúng base64. Đã bỏ `phuong-an-1/2/3.html` và file `index` thừa (vẫn còn trong lịch sử git). Ghi chú cũ phía trên nhắc tới `phuong-an-2.html` là chuyện trước đây.
+- **Trang (06.12.2026):** đang sửa thì dưới số trang có nút "‹ dời lên trước" / "dời ra sau ›" (đổi chỗ với trang bên cạnh, đồ trên trang đi theo) và "bỏ trang trống" (chỉ hiện ở trang không còn món nào).
+- **Chia sẻ link (06.12.2026):** thẻ og/twitter trong `index.html` dùng `images/og.jpg` (chụp từ trang, 1200×630); biểu tượng tab `images/favicon.svg`, `images/apple-touch-icon.png`. Đổi ảnh xem trước thì thay file og.jpg; Facebook giữ bản cũ một thời gian, dùng công cụ Sharing Debugger để làm mới.
 
 Việc có thể làm tiếp:
 1. Thay tranh/ảnh tạm bằng tranh vẽ và ảnh thật của bạn ấy (sẽ gửi file).
