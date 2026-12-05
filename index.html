@@ -900,8 +900,9 @@ pagesEl.addEventListener("pointerdown",e=>{
   if(!editing) return;
   const d=e.target.closest(".item"); if(!d){select(null);return}
   const it=find(d.dataset.id);
-  if(e.target.classList.contains("h-del")){ask("Bỏ món này khỏi trang?").then(ok=>{if(ok)removeItem(it.id)});return}
-  if(e.target.classList.contains("h-pen")){e.preventDefault();openDraw(it.id);return}
+  // × và ✎ xử lý ở sự kiện click (bên dưới): mở hộp ngay lúc chạm thì cú "click" của chính lần chạm đó
+  // trên điện thoại rơi vào hộp vừa mở và đóng nó ngay
+  if(e.target.classList.contains("h-del")||e.target.classList.contains("h-pen")){e.preventDefault();return}
   const cl=e.target.classList, mode=cl.contains("h-rot")?"rot":cl.contains("h-size")?"size":cl.contains("h-w")?"w":cl.contains("h-h")?"h":"move";
   // món đã chọn + bấm vào chữ => sửa chữ, không kéo
   if(mode==="move"&&d.classList.contains("sel")&&e.target.closest("[data-f]")) return;
@@ -911,6 +912,12 @@ pagesEl.addEventListener("pointerdown",e=>{
   const pic=d.querySelector(".pic"), h0=pic?pic.offsetHeight:d.offsetHeight;
   if((mode==="w"||mode==="h")&&!it.h) it.h=h0; // kéo riêng một chiều: giữ nguyên chiều kia
   drag={d,it,mode,x0:e.clientX,y0:e.clientY,ix:it.x,iy:it.y,w0:it.w,h0:it.h||h0,cx:r.left+r.width/2,cy:r.top+r.height/2,maxY:d.parentElement.clientHeight-60};
+});
+pagesEl.addEventListener("click",e=>{
+  if(!editing) return; const h=e.target.closest(".h-del,.h-pen"); if(!h) return;
+  e.stopPropagation(); const id=h.closest(".item").dataset.id;
+  if(h.classList.contains("h-del")) ask("Bỏ món này khỏi trang?").then(ok=>{if(ok)removeItem(id)});
+  else openDraw(id);
 });
 addEventListener("pointermove",e=>{
   if(!drag) return;
