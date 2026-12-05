@@ -187,7 +187,7 @@
   .ask-box input:focus{outline:3px solid var(--sun);outline-offset:1px}
   .lg-err{color:#c0504d;font-size:17px;min-height:22px;margin-top:6px}
   /* ===== sổ bí mật (chỉ chủ shop) ===== */
-  .editing .camera{cursor:pointer}
+  .owner .camera,.editing .camera{cursor:pointer}
   .camera:focus-visible{outline:3px dashed #fbecd0;outline-offset:6px}
   body.secret{--paper:#eef1f5}
   body.secret .sheet{box-shadow:inset 26px 0 0 #e0e6ee;
@@ -505,7 +505,7 @@ function render(){
   setEditable(); applyFilter(); updatePager();
 }
 function setEditable(){pagesEl.querySelectorAll(".board [data-f]").forEach(e=>e.contentEditable=editing?"true":"false")}
-function applyFilter(){pagesEl.querySelectorAll(".item").forEach(d=>d.classList.toggle("dim",!editing&&filter!=="all"&&d.dataset.type!==filter))}
+function applyFilter(){pagesEl.querySelectorAll(".item").forEach(d=>d.classList.toggle("dim",!editing&&bookMode==="pub"&&filter!=="all"&&d.dataset.type!==filter))}
 
 /* ---------- tỉ lệ: cả cảnh luôn vừa khít màn hình (không cuộn) ---------- */
 let P;
@@ -553,8 +553,7 @@ addEventListener("pointerup",e=>{
 /* ---------- chế độ chỉnh sửa (bấm bút chì) ---------- */
 function setEditing(on){
   editing=on; document.body.classList.toggle("editing",on);
-  if(!on){select(null);document.activeElement?.blur?.();flush();if(bookMode==="secret")openBook("pub")}else setStatus("")
-  $("camera").tabIndex=on?0:-1;
+  if(!on){select(null);document.activeElement?.blur?.();flush()}else setStatus("")
   setEditable(); applyFilter();
 }
 async function onPencil(){
@@ -669,7 +668,7 @@ document.querySelector('[data-act="page"]').onclick=()=>{
 };
 document.querySelector('[data-act="done"]').onclick=()=>setEditing(false);
 document.querySelector('[data-act="logout"]').onclick=async()=>{
-  setEditing(false); await flush(); try{await sb.auth.signOut()}catch(e){} say("Đã đăng xuất");
+  setEditing(false); await flush(); try{await sb.auth.signOut()}catch(e){} if(bookMode==="secret") await openBook("pub"); say("Đã đăng xuất");
 };
 document.querySelector('[data-act="reset"]').onclick=()=>{
   ask("Xoá hết thay đổi và quay về trang mẫu?").then(ok=>{if(ok){state=structuredClone(bookMode==="secret"?SECRET_DEFAULT:DEFAULT_STATE);idx=0;save();render()}})
@@ -712,7 +711,13 @@ async function openBook(which){
     say(which==="secret"?"Sổ bí mật — chỉ chủ shop xem được":"Đã về sổ chính");
   }finally{opening=false}
 }
-const onCamera=()=>{if(editing) openBook(bookMode==="secret"?"pub":"secret")};
+// đã đăng nhập (chủ sổ) thì bấm máy ảnh là mở / đóng sổ bí mật, không cần vào chế độ chỉnh sửa
+async function onCamera(){
+  if(!sb) return;
+  if(!editing){let ss=null; try{({data:{session:ss}}=await sb.auth.getSession())}catch(e){} if(!ss) return}
+  openBook(bookMode==="secret"?"pub":"secret");
+}
+try{sb&&sb.auth.onAuthStateChange((ev,ss)=>{document.body.classList.toggle("owner",!!ss);$("camera").tabIndex=ss?0:-1})}catch(e){}
 $("camera").onclick=onCamera;
 $("camera").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onCamera()}};
 
