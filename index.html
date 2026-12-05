@@ -657,7 +657,10 @@ const $=id=>document.getElementById(id);
 // hộp hỏi và thông báo ngay trong trang (trang trên web không được dùng confirm/alert)
 function ask(msg){return new Promise(res=>{const a=$("ask");$("ask-q").textContent=msg;a.classList.add("open");$("ask-yes").focus();
   const done=v=>{a.classList.remove("open");$("ask-yes").onclick=$("ask-no").onclick=a.onclick=null;res(v)};
-  $("ask-yes").onclick=()=>done(true);$("ask-no").onclick=()=>done(false);a.onclick=e=>{if(e.target===a)done(false)}})}
+  // trên điện thoại, lần chạm vừa mở hộp còn gửi theo một cú "click" ngay sau đó: bỏ qua các cú bấm trong 450ms đầu
+  // để hộp không tự đóng (hay tự đồng ý) khi chưa kịp đọc
+  const t0=performance.now(), fresh=()=>performance.now()-t0<450;
+  $("ask-yes").onclick=()=>{if(!fresh())done(true)};$("ask-no").onclick=()=>{if(!fresh())done(false)};a.onclick=e=>{if(e.target===a&&!fresh())done(false)}})}
 // mỗi lớp mở ra (xem bài, ảnh, bảng vẽ, đăng nhập, sổ bí mật) thêm một bước vào lịch sử,
 // nên vuốt / bấm "quay lại" trên điện thoại chỉ đóng lớp đó chứ không thoát trang
 const OV=[];
