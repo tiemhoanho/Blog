@@ -179,7 +179,13 @@
   .page{display:flex;flex-direction:column;overflow:hidden;padding:0}
   .pg-sc{overflow:auto;min-height:0;padding:64px 40px 44px}
   .page .cover{position:relative;cursor:zoom-in}
-  .page .cover::after{content:"⤢ phóng to";position:absolute;right:16px;bottom:16px;background:rgba(58,44,32,.72);color:#fff;font-size:15px;padding:3px 10px;border-radius:999px;pointer-events:none}
+  .rc-view{position:relative;overflow:hidden}
+  .rc-in{transform-origin:0 0}
+  .rc-in img,.rc-in svg{pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .page .cover.zoomed{cursor:grab}
+  .page .cover.zoomed::after{opacity:0}
+  .page .cover::after{transition:opacity .2s;content:"⤢ bấm để phóng to";position:absolute;right:16px;bottom:16px;z-index:2;background:rgba(58,44,32,.72);color:#fff;font-size:15px;padding:3px 10px;border-radius:999px;pointer-events:none}
+  @media(hover:hover){.page .cover::after{content:"cuộn chuột để phóng to · bấm để xem toàn màn hình"}}
   @media(max-width:600px){.pg-sc{padding:60px 22px 32px}}
   /* ===== xem ảnh phóng to ===== */
   .zoom{position:fixed;inset:0;z-index:115;display:none;background:rgba(20,12,6,.94)}
@@ -492,10 +498,10 @@ addEventListener("popstate",()=>{const o=OV.pop(); if(o) o.close()});
 // phóng to / thu nhỏ / kéo: hai ngón tay, con lăn chuột, nút + −
 function makeZoom(area,el,opt={}){
   const max=opt.max||6, z={k:1,x:0,y:0}, pts=new Map(); let pinch=null, pan=null, tap=0, moved=false;
-  const apply=()=>{el.style.transform=`translate(${z.x}px,${z.y}px) scale(${z.k})`};
+  const apply=()=>{el.style.transform=`translate(${z.x}px,${z.y}px) scale(${z.k})`;opt.onChange&&opt.onChange(z.k)};
   function clamp(){
     z.k=Math.min(max,Math.max(1,z.k));
-    const A=area.getBoundingClientRect(), w=el.offsetWidth*z.k, h=el.offsetHeight*z.k, bx=el.offsetLeft, by=el.offsetTop;
+    const A={width:area.clientWidth,height:area.clientHeight}, w=el.offsetWidth*z.k, h=el.offsetHeight*z.k, bx=el.offsetLeft, by=el.offsetTop;
     z.x=w>A.width?Math.min(-bx,Math.max(A.width-w-bx,z.x)):(A.width-w)/2-bx;
     z.y=h>A.height?Math.min(-by,Math.max(A.height-h-by,z.y)):(A.height-h)/2-by;
     apply();
@@ -525,11 +531,12 @@ function makeZoom(area,el,opt={}){
     }
   };
   area.addEventListener("pointerup",up); area.addEventListener("pointercancel",up);
-  area.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,z.k*Math.exp(-e.deltaY*.0015));clamp()},{passive:false});
+  area.addEventListener("wheel",e=>{if(opt.scrollAtMin&&z.k<=1.001&&e.deltaY>0) return; e.preventDefault();zoomAt(e.clientX,e.clientY,z.k*Math.exp(-e.deltaY*.0015));clamp()},{passive:false});
   return {
     reset(){z.k=1;z.x=0;z.y=0;apply()},
     by(f){const A=area.getBoundingClientRect();zoomAt(A.left+A.width/2,A.top+A.height/2,z.k*f);clamp()},
-    busy:()=>!!pinch||pts.size>1
+    busy:()=>!!pinch||pts.size>1,
+    dragged:()=>moved
   };
 }
 let toastT;function say(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3200)}
@@ -901,7 +908,8 @@ pagesEl.addEventListener("click",e=>{
   const d=e.target.closest(".item"); if(!d) return;
   const it=find(d.dataset.id), p=posts[it.post];
   const art=it.kind==="photo"?(it.src?`<img src="${String(srcOf(it.src)).replace(/[&"<>]/g,c=>"&#"+c.charCodeAt(0)+";")}" alt="">`:DRAW[it.art]||""):"";
-  $("rc").innerHTML=art; $("rc").style.display=art?"":"none";
+  $("rc").innerHTML=art?`<div class="rc-view" id="rc-view"><div class="rc-in" id="rc-in">${art}</div></div>`:""; $("rc").style.display=art?"":"none";
+  if(art) bindCoverZoom();
   const first=(it.text||"").split("\n")[0];
   $("rt").textContent=p?p.t:(it.caption||it.label||first.slice(0,60)||"…");
   $("rd").textContent=p?p.d:(it.date||"");
@@ -913,8 +921,16 @@ pagesEl.addEventListener("click",e=>{
 R.onclick=e=>{if(e.target===R||e.target.closest(".x"))ovClose("reader")};
 // bấm ảnh trong bài để xem phóng to
 const Z=$("zoom"), zmIn=$("zm-in"), zm=makeZoom($("zm-area"),zmIn,{max:8,doubleTap:true});
+// trong khung xem bài: đưa chuột lên ảnh và cuộn để phóng to dần ngay tại chỗ, kéo để xem chỗ khác
+let rcZoom=null;
+function bindCoverZoom(){
+  rcZoom=makeZoom($("rc-view"),$("rc-in"),{max:6,scrollAtMin:true,oneFingerPan:()=>true,
+    onChange:k=>$("rc").classList.toggle("zoomed",k>1.001)});
+  const im=$("rc-in").querySelector("img"); if(im&&!im.complete) im.onload=()=>rcZoom.reset();
+}
 $("rc").onclick=()=>{
-  zmIn.innerHTML=$("rc").innerHTML; Z.classList.add("open"); zm.reset();
+  if(rcZoom&&rcZoom.dragged()) return; // vừa kéo ảnh thì không mở toàn màn hình
+  zmIn.innerHTML=$("rc-in").innerHTML; Z.classList.add("open"); zm.reset();
   const im=zmIn.querySelector("img"); if(im&&!im.complete) im.onload=()=>zm.reset();
   ovOpen("zoom",()=>Z.classList.remove("open"));
 };
