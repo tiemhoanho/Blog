@@ -173,8 +173,25 @@
   .page h2{font-family:"Itim",cursive;font-size:32px;line-height:1.2}
   .page .d{color:var(--soft);margin:4px 0 14px}
   .page p{font-size:21px;line-height:36px;margin-bottom:12px;white-space:pre-wrap}
-  .x{position:absolute;top:10px;right:14px;font:inherit;font-size:28px;background:none;border:none;cursor:pointer;color:var(--soft)}
-  @media(max-width:600px){.page{padding:30px 22px 32px}}
+  .x{position:absolute;top:10px;right:10px;z-index:5;width:44px;height:44px;border-radius:50%;font:inherit;font-size:30px;line-height:1;
+    background:var(--paper);border:1.5px solid #e2d6bf;box-shadow:0 4px 10px -4px rgba(0,0,0,.35);cursor:pointer;color:var(--ink)}
+  .x:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  .page{display:flex;flex-direction:column;overflow:hidden;padding:0}
+  .pg-sc{overflow:auto;min-height:0;padding:64px 40px 44px}
+  .page .cover{position:relative;cursor:zoom-in}
+  .page .cover::after{content:"⤢ phóng to";position:absolute;right:16px;bottom:16px;background:rgba(58,44,32,.72);color:#fff;font-size:15px;padding:3px 10px;border-radius:999px;pointer-events:none}
+  @media(max-width:600px){.pg-sc{padding:60px 22px 32px}}
+  /* ===== xem ảnh phóng to ===== */
+  .zoom{position:fixed;inset:0;z-index:115;display:none;background:rgba(20,12,6,.94)}
+  .zoom.open{display:block}
+  .zm-area{position:absolute;inset:0;overflow:hidden;touch-action:none;display:grid;place-items:center;cursor:grab}
+  .zm-in{transform-origin:0 0;will-change:transform}
+  .zm-in img{display:block;max-width:94vw;max-height:84vh;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  .zm-in svg{display:block;width:min(94vw,110vh);max-height:84vh;pointer-events:none}
+  .zm-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;background:#fbf6ea;padding:8px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(0,0,0,.7)}
+  .zm-bar button,.dr-z{white-space:nowrap;font:inherit;font-size:20px;min-width:44px;height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #d8c9ad;background:#fff;color:var(--ink);cursor:pointer}
+  .zm-bar button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  .zm-bar .zm-x{background:var(--navy);border-color:var(--navy);color:#fff}
   .ask{position:fixed;inset:0;z-index:120;display:none;place-items:center;background:rgba(58,44,32,.45);padding:20px}
   .ask.open{display:grid}
   .ask-box{background:var(--paper);max-width:360px;width:100%;padding:24px 24px 18px;border-radius:6px;transform:rotate(-1deg);
@@ -212,8 +229,9 @@
   .dr-bar .done{background:var(--navy);border-color:var(--navy);color:#fff}
   .dr-bar button:disabled{opacity:.5}
   .dr-sep{width:1.5px;height:28px;background:#e2d6bf}
-  .dr-area{flex:1;min-height:0;display:grid;place-items:center}
-  .dr-area canvas{display:block;background:#fff;border-radius:4px;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);touch-action:none;cursor:crosshair}
+  .dr-area{flex:1;min-height:0;display:grid;place-items:center;position:relative;overflow:hidden;touch-action:none}
+  .dr-area canvas{display:block;background:#fff;border-radius:4px;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);touch-action:none;cursor:crosshair;transform-origin:0 0}
+  .draw.hand .dr-area canvas{cursor:grab}
   @media(max-width:600px){.draw{padding:8px;gap:8px}.dr-bar{padding:6px;gap:4px}.dr-bar button{font-size:15px;padding:2px 10px;min-height:38px}.dr-bar .c{width:30px;height:30px}.dr-bar .sz{width:38px}.dr-sep{display:none}}
   .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);z-index:121;background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;
     font-size:18px;max-width:calc(100vw - 24px);text-align:center;transition:transform .3s,visibility .3s;visibility:hidden}
@@ -360,8 +378,20 @@
   <div class="dr-area" id="dr-area"><canvas id="dr-cv" aria-label="Khung vẽ"></canvas></div>
   <div class="dr-bar">
     <button id="dr-close">đóng</button>
+    <button class="dr-z" id="dr-zout" aria-label="Thu nhỏ">−</button>
+    <button id="dr-hand" aria-pressed="false">✋ kéo giấy</button>
+    <button class="dr-z" id="dr-zin" aria-label="Phóng to">+</button>
     <button id="dr-save">lưu về máy</button>
     <button id="dr-paste" class="done">dán vào sổ</button>
+  </div>
+</div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+  <div class="zm-area" id="zm-area"><div class="zm-in" id="zm-in"></div></div>
+  <div class="zm-bar">
+    <button id="zm-out" aria-label="Thu nhỏ">−</button>
+    <button id="zm-fit">vừa màn hình</button>
+    <button id="zm-plus" aria-label="Phóng to">+</button>
+    <button id="zm-x" class="zm-x" aria-label="Đóng">×</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -369,8 +399,10 @@
 <div class="reader" id="reader">
   <div class="page">
     <button class="x" aria-label="Đóng">×</button>
-    <div class="cover" id="rc"></div>
-    <h2 id="rt"></h2><div class="d" id="rd"></div><div id="rb"></div>
+    <div class="pg-sc" id="pg-sc">
+      <div class="cover" id="rc"></div>
+      <h2 id="rt"></h2><div class="d" id="rd"></div><div id="rb"></div>
+    </div>
   </div>
 </div>
 
@@ -450,6 +482,56 @@ const $=id=>document.getElementById(id);
 function ask(msg){return new Promise(res=>{const a=$("ask");$("ask-q").textContent=msg;a.classList.add("open");$("ask-yes").focus();
   const done=v=>{a.classList.remove("open");$("ask-yes").onclick=$("ask-no").onclick=a.onclick=null;res(v)};
   $("ask-yes").onclick=()=>done(true);$("ask-no").onclick=()=>done(false);a.onclick=e=>{if(e.target===a)done(false)}})}
+// mỗi lớp mở ra (xem bài, ảnh, bảng vẽ, đăng nhập, sổ bí mật) thêm một bước vào lịch sử,
+// nên vuốt / bấm "quay lại" trên điện thoại chỉ đóng lớp đó chứ không thoát trang
+const OV=[];
+function ovOpen(tag,close){OV.push({tag,close});try{history.pushState({ov:OV.length},"")}catch(e){}}
+function ovClose(tag){if(OV.length&&(!tag||OV[OV.length-1].tag===tag)) history.back()}
+const ovTop=()=>OV.length?OV[OV.length-1].tag:null;
+addEventListener("popstate",()=>{const o=OV.pop(); if(o) o.close()});
+// phóng to / thu nhỏ / kéo: hai ngón tay, con lăn chuột, nút + −
+function makeZoom(area,el,opt={}){
+  const max=opt.max||6, z={k:1,x:0,y:0}, pts=new Map(); let pinch=null, pan=null, tap=0, moved=false;
+  const apply=()=>{el.style.transform=`translate(${z.x}px,${z.y}px) scale(${z.k})`};
+  function clamp(){
+    z.k=Math.min(max,Math.max(1,z.k));
+    const A=area.getBoundingClientRect(), w=el.offsetWidth*z.k, h=el.offsetHeight*z.k, bx=el.offsetLeft, by=el.offsetTop;
+    z.x=w>A.width?Math.min(-bx,Math.max(A.width-w-bx,z.x)):(A.width-w)/2-bx;
+    z.y=h>A.height?Math.min(-by,Math.max(A.height-h-by,z.y)):(A.height-h)/2-by;
+    apply();
+  }
+  function zoomAt(cx,cy,k){
+    const A=area.getBoundingClientRect(), px=cx-A.left-el.offsetLeft, py=cy-A.top-el.offsetTop;
+    const lx=(px-z.x)/z.k, ly=(py-z.y)/z.k; z.k=Math.min(max,Math.max(1,k)); z.x=px-lx*z.k; z.y=py-ly*z.k;
+  }
+  const mid=(a,b)=>({x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}), dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1;
+  area.addEventListener("pointerdown",e=>{
+    pts.set(e.pointerId,e); moved=false;
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:dist(a,b),m:mid(a,b),k:z.k,x:z.x,y:z.y};pan=null;opt.onPinch&&opt.onPinch()}
+    else if(pts.size===1&&z.k>1&&(!opt.oneFingerPan||opt.oneFingerPan())){pan={x:e.clientX,y:e.clientY,tx:z.x,ty:z.y};try{area.setPointerCapture(e.pointerId)}catch(x){}}
+  });
+  area.addEventListener("pointermove",e=>{
+    if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,e);
+    if(pinch&&pts.size>=2){
+      const [a,b]=[...pts.values()], m=mid(a,b);
+      z.k=pinch.k;z.x=pinch.x;z.y=pinch.y; zoomAt(pinch.m.x,pinch.m.y,pinch.k*dist(a,b)/pinch.d);
+      z.x+=m.x-pinch.m.x; z.y+=m.y-pinch.m.y; clamp(); moved=true;
+    }else if(pan){const dx=e.clientX-pan.x,dy=e.clientY-pan.y; if(Math.abs(dx)+Math.abs(dy)>4)moved=true; z.x=pan.tx+dx;z.y=pan.ty+dy;clamp()}
+  });
+  const up=e=>{
+    pts.delete(e.pointerId); if(pts.size<2) pinch=null; if(!pts.size) pan=null;
+    if(opt.doubleTap&&!pts.size&&!moved){ // chạm hai lần: phóng to / về vừa màn hình
+      const now=Date.now(); if(now-tap<320){zoomAt(e.clientX,e.clientY,z.k>1.2?1:2.5);clamp();tap=0} else tap=now;
+    }
+  };
+  area.addEventListener("pointerup",up); area.addEventListener("pointercancel",up);
+  area.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,z.k*Math.exp(-e.deltaY*.0015));clamp()},{passive:false});
+  return {
+    reset(){z.k=1;z.x=0;z.y=0;apply()},
+    by(f){const A=area.getBoundingClientRect();zoomAt(A.left+A.width/2,A.top+A.height/2,z.k*f);clamp()},
+    busy:()=>!!pinch||pts.size>1
+  };
+}
 let toastT;function say(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3200)}
 const stage=$("stage"),scene=$("scene"),book=$("book"),pagesEl=$("pages");
 let S=1, editing=false, selected=null, filter="all", idx=0, sheets=[];
@@ -538,7 +620,7 @@ function go(n){
   idx=n; updatePager();
 }
 addEventListener("keydown",e=>{
-  if(R.classList.contains("open")||$("ask").classList.contains("open")||$("login").classList.contains("open")||$("draw").classList.contains("open")||document.activeElement?.isContentEditable) return;
+  if(R.classList.contains("open")||$("ask").classList.contains("open")||$("login").classList.contains("open")||$("draw").classList.contains("open")||$("zoom").classList.contains("open")||document.activeElement?.isContentEditable) return;
   if(e.key==="ArrowRight") go(idx+1);
   if(e.key==="ArrowLeft") go(idx-1);
 });
@@ -565,8 +647,8 @@ async function onPencil(){
 $("pencil").onclick=onPencil;
 $("pencil").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onPencil()}};
 const LG=$("login");
-function openLogin(){$("lg-err").textContent="";LG.classList.add("open");$("lg-email").focus()}
-const closeLogin=()=>{LG.classList.remove("open");$("lg-pass").value=""};
+function openLogin(){$("lg-err").textContent="";LG.classList.add("open");$("lg-email").focus();ovOpen("login",()=>{LG.classList.remove("open");$("lg-pass").value=""})}
+const closeLogin=()=>ovClose("login");
 $("lg-no").onclick=closeLogin;
 LG.onclick=e=>{if(e.target===LG)closeLogin()};
 $("login-f").onsubmit=async e=>{
@@ -693,7 +775,8 @@ async function signSecret(st){
   const {data}=await sb.storage.from("bimat").createSignedUrls(paths,SIGN_TTL);
   (data||[]).forEach(d=>{if(d.signedUrl) SIGNED["bimat/"+d.path]=d.signedUrl});
 }
-async function openBook(which){
+async function openBook(which,fromHistory){
+  if(which==="pub"&&!fromHistory&&ovTop()==="secret"){ovClose("secret");return} // đi qua lịch sử
   if(opening||which===bookMode) return; opening=true;
   try{
     await flush();
@@ -703,7 +786,7 @@ async function openBook(which){
       if(res.error){say("Chưa mở được sổ bí mật — thử lại nhé.");return}
       const sec=res.data&&res.data.data&&Array.isArray(res.data.data.items)?res.data.data:structuredClone(SECRET_DEFAULT);
       try{await signSecret(sec)}catch(e){}
-      pubState=state; state=sec;
+      pubState=state; state=sec; ovOpen("secret",()=>openBook("pub",true));
     }else if(pubState) state=pubState;
     bookMode=which; document.body.classList.toggle("secret",which==="secret");
     $("mode-t").textContent=which==="secret"?"🔒 sổ bí mật":"✎ đang chỉnh sửa";
@@ -740,17 +823,24 @@ function drFit(){
 }
 const drRO=new ResizeObserver(drFit); drRO.observe($("dr-area"));
 function openDraw(){
-  select(null); DR.classList.add("open");
+  if(DR.classList.contains("open")) return;
+  select(null); DR.classList.add("open"); ovOpen("draw",()=>{DR.classList.remove("open");cur=null});
+  drZoom.reset();
   if(!strokes.length){ // giấy dọc trên điện thoại, giấy ngang trên máy tính
     const a=$("dr-area"), tall=a.clientHeight>a.clientWidth;
     cv.width=tall?900:1200; cv.height=tall?1200:900; drRedraw();
   }
   drFit();
 }
-const closeDraw=()=>{DR.classList.remove("open");cur=null};
+const closeDraw=()=>ovClose("draw");
+let handMode=false;
+const drZoom=makeZoom($("dr-area"),cv,{max:5,oneFingerPan:()=>handMode,
+  onPinch:()=>{if(cur){strokes.splice(strokes.indexOf(cur),1);cur=null;drRedraw()}}}); // 2 ngón = phóng to, bỏ nét vừa chạm
+$("dr-zin").onclick=()=>drZoom.by(1.5); $("dr-zout").onclick=()=>drZoom.by(1/1.5);
+$("dr-hand").onclick=()=>{handMode=!handMode;$("dr-hand").classList.toggle("on",handMode);$("dr-hand").setAttribute("aria-pressed",handMode);DR.classList.toggle("hand",handMode)};
 const drPt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
 cv.addEventListener("pointerdown",e=>{
-  if(cur) return; e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  if(cur||handMode||drZoom.busy()) return; e.preventDefault(); cv.setPointerCapture(e.pointerId);
   cur={color:dColor,size:erasing?dSize*2.5:dSize,erase:erasing,pts:[drPt(e)],id:e.pointerId};
   strokes.push(cur); drPaint(cur);
 });
@@ -801,7 +891,6 @@ $("dr-paste").onclick=async()=>{
 document.querySelector('[data-act="draw"]').onclick=openDraw;
 addEventListener("keydown",e=>{
   if(!DR.classList.contains("open")||$("ask").classList.contains("open")) return;
-  if(e.key==="Escape") closeDraw();
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();drUndo()}
 });
 
@@ -818,10 +907,24 @@ pagesEl.addEventListener("click",e=>{
   $("rd").textContent=p?p.d:(it.date||"");
   const body=p?p.b:(it.kind==="note"?[it.text]:[]);
   $("rb").replaceChildren(...body.map(t=>{const q=document.createElement("p");q.textContent=t;return q}));
-  R.classList.add("open");
+  if(!R.classList.contains("open")){R.classList.add("open");ovOpen("reader",()=>R.classList.remove("open"))}
+  $("pg-sc").scrollTop=0;
 });
-R.onclick=e=>{if(e.target===R||e.target.classList.contains("x"))R.classList.remove("open")};
-addEventListener("keydown",e=>{if(e.key==="Escape")R.classList.remove("open")});
+R.onclick=e=>{if(e.target===R||e.target.closest(".x"))ovClose("reader")};
+// bấm ảnh trong bài để xem phóng to
+const Z=$("zoom"), zmIn=$("zm-in"), zm=makeZoom($("zm-area"),zmIn,{max:8,doubleTap:true});
+$("rc").onclick=()=>{
+  zmIn.innerHTML=$("rc").innerHTML; Z.classList.add("open"); zm.reset();
+  const im=zmIn.querySelector("img"); if(im&&!im.complete) im.onload=()=>zm.reset();
+  ovOpen("zoom",()=>Z.classList.remove("open"));
+};
+$("zm-plus").onclick=()=>zm.by(1.6); $("zm-out").onclick=()=>zm.by(1/1.6); $("zm-fit").onclick=()=>zm.reset();
+$("zm-x").onclick=()=>ovClose("zoom");
+// Esc: đóng lớp trên cùng (trừ khi đang hỏi "đồng ý / thôi")
+addEventListener("keydown",e=>{
+  if(e.key!=="Escape"||$("ask").classList.contains("open")) return;
+  const t=ovTop(); if(t&&t!=="secret") ovClose(t);
+});
 
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
