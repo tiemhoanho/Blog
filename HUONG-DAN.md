@@ -129,10 +129,16 @@ Trước khi khôi phục, sổ luôn cất bản hiện tại vào lịch sử.
 
 Vào https://supabase.com/dashboard → chọn project của sổ.
 
-- **Đổi mật khẩu chủ sổ:** Authentication → Users → chọn tài khoản → gửi link đổi mật khẩu.
+- **Đổi mật khẩu chủ sổ:** ngay trên trang: đang sửa → bấm băng dính "Đang sửa" → **🔑 Đổi mật khẩu**.
+- **Đổi sang email khác:**
+  1. Authentication → Users → **Add user → Create new user**, nhập email và mật khẩu mới, đánh dấu **Auto Confirm User**.
+  2. SQL Editor → chạy: `insert into public.chu_so (user_id) select id from auth.users where email = 'EMAIL_MỚI';`
+  3. Đăng nhập thử bằng email mới.
+  4. Được rồi thì quay lại Users, xoá tài khoản cũ. Sổ không mất gì, vì sổ không gắn với tài khoản.
 - **Đăng ký tài khoản mới:** đang **tắt** (Authentication → Sign In / Providers → "Allow new users to sign up"). Hãy để tắt.
 - **Dung lượng:** gói miễn phí có 500MB dữ liệu và 1GB ảnh, xem ở trang Usage. Mỗi ảnh khoảng 100–300KB.
 - **Ảnh đã xoá khỏi sổ vẫn còn trong kho**, để bản sao lưu và bản cũ còn thấy ảnh. Nếu sau này kho gần đầy thì nhờ dọn.
+- **Giữ project không bị tạm dừng:** đã nhờ cron-job.org tự đọc sổ 2 ngày một lần (xem "Việc định kỳ"). Thỉnh thoảng vào cron-job.org xem lệnh còn chạy (biểu tượng xanh).
 - ⚠️ **Gói miễn phí tự tạm dừng project nếu ít hoạt động khoảng 1 tuần.** Khi đó trang không tải được sổ. Cách xử lý:
   1. Vào dashboard, bấm **Restore project**.
   2. Chờ vài phút cho project chạy lại.
