@@ -218,9 +218,6 @@
   .rc-in{transform-origin:0 0}
   .rc-in img,.rc-in svg{pointer-events:none;user-select:none;-webkit-user-drag:none}
   .page .cover.zoomed{cursor:grab}
-  .page .cover.zoomed::after{opacity:0}
-  .page .cover::after{transition:opacity .2s;content:"⤢ bấm để phóng to";position:absolute;right:16px;bottom:16px;z-index:2;background:rgba(58,44,32,.72);color:#fff;font-size:15px;padding:3px 10px;border-radius:999px;pointer-events:none}
-  @media(hover:hover){.page .cover::after{display:none}}
   @media(max-width:600px){.pg-sc{padding:60px 22px 32px}}
   /* ===== xem ảnh phóng to ===== */
   .zoom{position:fixed;inset:0;z-index:115;display:none;background:rgba(20,12,6,.94)}
