@@ -26,7 +26,7 @@
 
   /* điện thoại: cả tờ giấy vừa khít màn hình, không cuộn lên xuống / trái phải */
   html.fit,html.fit body{height:100%;overflow:hidden;overscroll-behavior:none}
-  html.fit body{display:grid;place-items:center}
+  html.fit body{display:grid;place-items:start center} /* điện thoại: sổ sát mép trên, chỗ dư để dưới đáy (không bị thanh trình duyệt che) */
 
   /* ===== khung cảnh: thiết kế cố định, thu nhỏ theo màn hình để tỉ lệ giống nhau ===== */
   .stage{position:relative;margin:0 auto}
@@ -160,12 +160,12 @@
   .editing .hint{opacity:0}
 
   /* --- điện thoại: cùng tỉ lệ trang giấy, đồ vật xếp lên dải bàn phía trên --- */
-  .mobile .camera{width:290px;left:24px;top:-235px;--r:rotate(-7deg)}
-  .mobile .pencil{width:400px;right:190px;top:-95px;--r:rotate(-9deg)}
-  .mobile .eraser{width:130px;right:40px;top:-200px;--r:rotate(18deg)}
-  .mobile .add-photo{width:135px;right:auto;left:345px;top:-238px;--r:rotate(6deg)}
-  .mobile .add-paper{width:140px;right:auto;left:500px;top:-242px;--r:rotate(-5deg)}
-  .mobile .add-note{width:110px;right:auto;left:665px;top:-226px;--r:rotate(4deg)}
+  .mobile .camera{width:240px;left:24px;top:-190px;--r:rotate(-7deg)}
+  .mobile .pencil{width:340px;right:200px;top:-78px;--r:rotate(-9deg)}
+  .mobile .eraser{width:110px;right:45px;top:-165px;--r:rotate(18deg)}
+  .mobile .add-photo{width:112px;right:auto;left:320px;top:-192px;--r:rotate(6deg)}
+  .mobile .add-paper{width:116px;right:auto;left:470px;top:-195px;--r:rotate(-5deg)}
+  .mobile .add-note{width:92px;right:auto;left:625px;top:-182px;--r:rotate(4deg)}
   .mobile .hint{right:240px;top:-200px;width:300px;font-size:32px}
   .mobile .sign{display:none}
   /* điện thoại: chữ to hơn cho dễ đọc (trang vẫn giữ tỉ lệ như máy tính) */
@@ -773,7 +773,7 @@ function layout(){
   const vw=document.documentElement.clientWidth, mobile=vw<820;
   const vh=Math.min(innerHeight,document.documentElement.clientHeight,vv?vv.height*vv.scale:innerHeight);
   document.body.classList.toggle("mobile",mobile);
-  P=mobile?{l:14,r:14,t:250,b:30}:{l:285,r:285,t:70,b:60};
+  P=mobile?{l:14,r:14,t:200,b:24}:{l:285,r:285,t:70,b:60};
   const W=PAGE_W+P.l+P.r, H=PAGE_H+P.t+P.b;
   // điện thoại: vừa cả chiều rộng lẫn chiều cao (không cuộn); máy tính: vừa chiều rộng, cuộn dọc như cũ
   S=mobile?Math.min(1,vw/W,(vh-6)/H):Math.min(1,vw/W);
