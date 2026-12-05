@@ -129,7 +129,7 @@
   .add-photo{width:165px;right:-240px;top:330px;--r:rotate(7deg)}
   .add-paper{width:175px;right:-250px;top:555px;--r:rotate(-6deg)}
   .add-note{width:125px;right:-215px;top:800px;--r:rotate(5deg)}
-  .owner .addp{cursor:pointer}
+  .owner .addp,.owner .eraser{cursor:pointer}
   .addp:focus-visible{outline:3px dashed #fbecd0;outline-offset:6px}
   .hint{position:absolute;right:-250px;top:420px;width:190px;text-align:center;font-size:19px;line-height:1.3;color:#fbecd0;
     text-shadow:0 1px 2px rgba(0,0,0,.45);transform:rotate(-4deg);pointer-events:none;transition:opacity .3s}
@@ -170,28 +170,6 @@
   .h-rot{top:calc(var(--hs) * -1.7);left:50%;margin-left:calc(var(--hs) / -2);cursor:grab}
   .h-size{bottom:calc(var(--hs) / -2 - 6px);right:calc(var(--hs) / -2 - 6px);cursor:nwse-resize}
 
-  .toolbar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);z-index:96;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;
-    width:max-content;max-width:calc(100vw - 20px);background:#fbf6ea;padding:10px 12px;border-radius:18px;box-shadow:0 14px 30px -8px rgba(35,20,8,.6);transition:transform .35s}
-  .editing .toolbar{transform:translate(-50%,0)}
-  .toolbar .t{font-size:18px;color:var(--soft);padding:0 6px}
-  .toolbar button{font:inherit;font-size:18px;border:1.5px solid #d8c9ad;background:#fff;padding:4px 12px;border-radius:999px;cursor:pointer;color:var(--ink)}
-  .toolbar button:hover{border-color:var(--ink)}
-  .toolbar .sw{width:30px;height:30px;padding:0;border-radius:6px}
-  .toolbar .sw.y{background:#fbe8a6}.toolbar .sw.g{background:#dfe9c8}.toolbar .sw.p{background:#f6d5c9}
-  @media(max-width:600px){.toolbar{gap:4px;padding:8px;bottom:8px}.toolbar button,.toolbar .t{font-size:15px}.toolbar button{padding:2px 9px}.toolbar .sw{width:24px;height:24px}.toolbar .tip{font-size:13px}.toolbar .t:first-child{display:none}}
-  /* điện thoại: thanh công cụ gọn một hàng (vuốt ngang), nằm trong khoảng trống dưới tờ giấy nên không che góc trang */
-  .mobile .toolbar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;width:calc(100vw - 12px);max-width:none;
-    bottom:max(4px,env(safe-area-inset-bottom));padding:5px 6px;gap:5px;border-radius:14px}
-  .mobile .toolbar::-webkit-scrollbar{display:none}
-  .mobile .toolbar>*{flex:none}
-  .mobile .toolbar .tip{display:none}
-  .mobile .toolbar button{font-size:15px;padding:1px 10px;white-space:nowrap}
-  .mobile .toolbar .t{font-size:14px;padding:0 2px;white-space:nowrap}
-  .mobile .toolbar #sst:empty{display:none}
-  /* máy tính: chừa chỗ dưới cuốn sổ để cuộn được tới góc trang khi thanh công cụ đang hiện */
-  body.editing:not(.mobile) .stage{margin-bottom:110px}
-  .toolbar .done{background:var(--navy);border-color:var(--navy);color:#fff}
-  .toolbar .tip{flex-basis:100%;text-align:center;font-size:15px;color:var(--soft)}
 
   /* ===== đọc bài ===== */
   .reader{position:fixed;inset:0;background:rgba(58,44,32,.5);display:none;place-items:center;z-index:50;padding:20px}
@@ -433,7 +411,7 @@
       </svg></div>
 
       <!-- cục tẩy -->
-      <div class="prop eraser" aria-hidden="true"><svg viewBox="0 0 80 46">
+      <div class="prop eraser" id="eraser" role="button" aria-label="Đăng xuất" title="Đăng xuất" tabindex="-1"><svg viewBox="0 0 80 46">
         <rect x="2" y="2" width="76" height="42" rx="6" fill="#f3ece0"/>
         <rect x="2" y="2" width="44" height="42" rx="6" fill="#7fa6c4"/><rect x="40" y="2" width="6" height="42" fill="#7fa6c4"/>
         <text x="10" y="28" font-family="Patrick Hand,cursive" font-size="14" fill="#fff">tẩy</text>
@@ -465,22 +443,6 @@
     </div>
 </div>
 
-<!-- thanh công cụ khi chỉnh sửa -->
-<div class="toolbar" id="toolbar">
-  <span class="t" id="mode-t">✎ đang chỉnh sửa</span>
-  <button data-add="ve">+ tranh vẽ</button>
-  <button data-add="anh">+ ảnh</button>
-  <button data-act="draw">+ vẽ tay</button>
-  <span class="t">+ giấy nhớ</span>
-  <button class="sw y" data-note="y" aria-label="Giấy nhớ vàng"></button>
-  <button class="sw g" data-note="g" aria-label="Giấy nhớ xanh"></button>
-  <button class="sw p" data-note="p" aria-label="Giấy nhớ hồng"></button>
-  <button data-act="reset">khôi phục mẫu</button>
-  <button data-act="logout">đăng xuất</button>
-  <button data-act="done" class="done">xong ✓</button>
-  <span class="t" id="sst"></span>
-  <span class="tip">kéo để di chuyển · ⟳ xoay · ⤡ đổi cỡ · bấm lần nữa vào chữ để sửa · bấm máy ảnh: sổ bí mật</span>
-</div>
 <input type="file" id="file" accept="image/*" multiple hidden>
 
 <div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-q">
@@ -619,7 +581,7 @@ const PAGE_W=1000, PAGE_H=1800, BOARD_W=848;
 const SB_URL="https://ddeqwtgydwktdxlxrpwi.supabase.co", SB_KEY="sb_publishable_FYDO5vC8arg5DnBNqMZw7w_g1nNBBva", BUCKET="anh";
 let sb=null; try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 let state=structuredClone(DEFAULT_STATE), loadOk=false, saveT=null, saving=false, dirty=false;
-const setStatus=t=>{$("sst").textContent=t};
+const setStatus=t=>{}; // không còn thanh công cụ: lỗi lưu vẫn báo bằng thông báo nổi
 // tải cuốn sổ từ máy chủ; true = tải được (kể cả khi chưa có gì, lúc đó dùng trang mẫu)
 async function loadState(){
   if(!sb) return false;
@@ -888,10 +850,6 @@ function add(it){
   select(pagesEl.querySelector(`[data-id="${it.id}"]`));
 }
 let addType="anh";
-document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{addType=b.dataset.add;$("file").click()});
-document.querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>{
-  add({kind:"note",type:"viet",color:b.dataset.note,label:"",text:"",date:new Date().toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"}),w:220,...spot(220)});
-});
 $("file").onchange=async e=>{
   for(const f of e.target.files){
     try{
@@ -923,13 +881,16 @@ function addPage(){
   if(!editing) return;
   state.pages=contentPages()+1; save(); render(); setTimeout(()=>{go(state.pages-1);say("Đã thêm trang "+state.pages+" ✿")},30);
 }
-document.querySelector('[data-act="done"]').onclick=()=>setEditing(false);
-document.querySelector('[data-act="logout"]').onclick=async()=>{
+// cục tẩy trên bàn: chủ sổ bấm để đăng xuất
+async function logout(){
   setEditing(false); await flush(); try{await sb.auth.signOut()}catch(e){} if(bookMode==="secret") await openBook("pub"); say("Đã đăng xuất");
-};
-document.querySelector('[data-act="reset"]').onclick=()=>{
-  ask("Xoá hết thay đổi và quay về trang mẫu?").then(ok=>{if(ok){state=structuredClone(bookMode==="secret"?SECRET_DEFAULT:DEFAULT_STATE);idx=0;save();render()}})
-};
+}
+function onEraser(){
+  if(!document.body.classList.contains("owner")) return;
+  ask("Đăng xuất khỏi sổ?").then(ok=>{if(ok) logout()});
+}
+$("eraser").onclick=onEraser;
+$("eraser").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onEraser()}};
 addEventListener("keydown",e=>{
   if(!editing||$("ask").classList.contains("open")||$("draw").classList.contains("open")) return;
   if(e.key==="Escape"){document.activeElement?.isContentEditable?document.activeElement.blur():setEditing(false)}
@@ -964,7 +925,6 @@ async function openBook(which,fromHistory){
       pubState=state; state=sec; ovOpen("secret",()=>openBook("pub",true));
     }else if(pubState) state=pubState;
     bookMode=which; document.body.classList.toggle("secret",which==="secret");
-    $("mode-t").textContent=which==="secret"?"🔒 sổ bí mật":"✎ đang chỉnh sửa";
     idx=0; select(null); render(); scrollTo(0,0);
     say(which==="secret"?"Sổ bí mật — chỉ chủ shop xem được":"Đã về sổ chính");
   }finally{opening=false}
@@ -976,7 +936,7 @@ async function onCamera(){
   openBook(bookMode==="secret"?"pub":"secret");
 }
 try{sb&&sb.auth.onAuthStateChange((ev,ss)=>{document.body.classList.toggle("owner",!!ss);
-  ["camera","add-photo","add-paper","add-note"].forEach(id=>$(id).tabIndex=ss?0:-1)})}catch(e){}
+  ["camera","add-photo","add-paper","add-note","eraser"].forEach(id=>$(id).tabIndex=ss?0:-1)})}catch(e){}
 // xấp ảnh / giấy trắng / giấy nhớ trên bàn: chủ sổ bấm để thêm (tự vào chế độ chỉnh sửa); khách bấm không có gì
 function ownerAdd(fn){
   if(!document.body.classList.contains("owner")) return;
@@ -984,10 +944,11 @@ function ownerAdd(fn){
   if(!editing) setEditing(true);
   fn();
 }
+let noteI=0; const NOTE_C=["y","g","p"]; // mỗi lần bấm tập giấy nhớ: vàng → xanh → hồng
 const addActs={
   "add-photo":()=>{addType="anh";$("file").click()},
   "add-paper":()=>openDraw(),
-  "add-note":()=>add({kind:"note",type:"viet",color:"y",label:"",text:"",date:new Date().toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"}),w:220,...spot(220)})
+  "add-note":()=>add({kind:"note",type:"viet",color:NOTE_C[noteI++%3],label:"",text:"",date:new Date().toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"}),w:220,...spot(220)})
 };
 for(const [id,fn] of Object.entries(addActs)){
   $(id).onclick=()=>ownerAdd(fn);
@@ -1155,7 +1116,6 @@ $("dr-paste").onclick=async()=>{
   b.disabled=false;
 };
 drMark();
-document.querySelector('[data-act="draw"]').onclick=openDraw;
 addEventListener("keydown",e=>{
   if(!DR.classList.contains("open")||$("ask").classList.contains("open")) return;
   if(e.key==="Escape"&&$("dr-sheet").classList.contains("open")){e.preventDefault();e.stopImmediatePropagation();sheetClose();return}
