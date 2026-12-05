@@ -186,6 +186,24 @@
   .ask-box input{display:block;width:100%;font:inherit;font-size:18px;margin-top:10px;padding:8px 12px;border:1.5px solid #d8c9ad;border-radius:8px;background:#fff;color:var(--ink)}
   .ask-box input:focus{outline:3px solid var(--sun);outline-offset:1px}
   .lg-err{color:#c0504d;font-size:17px;min-height:22px;margin-top:6px}
+  /* ===== bảng vẽ tay ===== */
+  .draw{position:fixed;inset:0;z-index:110;display:none;flex-direction:column;gap:10px;padding:12px;background:rgba(40,26,14,.78)}
+  .draw.open{display:flex}
+  .dr-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;align-self:center;max-width:100%;
+    background:#fbf6ea;border-radius:16px;padding:8px 10px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+  .dr-bar button{font:inherit;font-size:17px;min-height:40px;min-width:40px;padding:4px 14px;border:1.5px solid #d8c9ad;background:#fff;border-radius:999px;cursor:pointer;color:var(--ink)}
+  .dr-bar button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  .dr-bar button.on{background:#efe5d0;border-color:var(--ink)}
+  .dr-bar .c{width:34px;height:34px;min-width:0;min-height:0;padding:0;border:3px solid #fff;box-shadow:0 0 0 1.5px #d8c9ad}
+  .dr-bar .c.on{box-shadow:0 0 0 3px var(--navy)}
+  .dr-bar .sz{padding:0;width:40px}
+  .dr-bar .sz i{display:block;border-radius:50%;background:var(--ink);margin:auto}
+  .dr-bar .done{background:var(--navy);border-color:var(--navy);color:#fff}
+  .dr-bar button:disabled{opacity:.5}
+  .dr-sep{width:1.5px;height:28px;background:#e2d6bf}
+  .dr-area{flex:1;min-height:0;display:grid;place-items:center}
+  .dr-area canvas{display:block;background:#fff;border-radius:4px;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);touch-action:none;cursor:crosshair}
+  @media(max-width:600px){.draw{padding:8px;gap:8px}.dr-bar{padding:6px;gap:4px}.dr-bar button{font-size:15px;padding:2px 10px;min-height:38px}.dr-bar .c{width:30px;height:30px}.dr-bar .sz{width:38px}.dr-sep{display:none}}
   .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);z-index:121;background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;
     font-size:18px;max-width:calc(100vw - 24px);text-align:center;transition:transform .3s,visibility .3s;visibility:hidden}
   .toast.on{transform:translate(-50%,0);visibility:visible}
@@ -276,6 +294,7 @@
   <span class="t">✎ đang chỉnh sửa</span>
   <button data-add="ve">+ tranh vẽ</button>
   <button data-add="anh">+ ảnh</button>
+  <button data-act="draw">+ vẽ tay</button>
   <span class="t">+ giấy nhớ</span>
   <button class="sw y" data-note="y" aria-label="Giấy nhớ vàng"></button>
   <button class="sw g" data-note="g" aria-label="Giấy nhớ xanh"></button>
@@ -302,6 +321,30 @@
     <div class="lg-err" id="lg-err" role="alert"></div>
     <div class="ask-row"><button type="button" id="lg-no">thôi</button><button class="yes" type="submit" id="lg-yes">đăng nhập</button></div>
   </form>
+</div>
+<div class="draw" id="draw" role="dialog" aria-modal="true" aria-label="Bảng vẽ tay">
+  <div class="dr-bar">
+    <button class="c on" data-c="#3a2c20" style="background:#3a2c20" aria-label="Màu nâu đậm"></button>
+    <button class="c" data-c="#c0504d" style="background:#c0504d" aria-label="Màu đỏ"></button>
+    <button class="c" data-c="#e8b23a" style="background:#e8b23a" aria-label="Màu vàng"></button>
+    <button class="c" data-c="#6f9a4a" style="background:#6f9a4a" aria-label="Màu xanh lá"></button>
+    <button class="c" data-c="#4a78a8" style="background:#4a78a8" aria-label="Màu xanh dương"></button>
+    <button class="c" data-c="#e58fa0" style="background:#e58fa0" aria-label="Màu hồng"></button>
+    <span class="dr-sep"></span>
+    <button class="sz" data-s="4" aria-label="Nét mảnh"><i style="width:4px;height:4px"></i></button>
+    <button class="sz on" data-s="10" aria-label="Nét vừa"><i style="width:9px;height:9px"></i></button>
+    <button class="sz" data-s="24" aria-label="Nét đậm"><i style="width:16px;height:16px"></i></button>
+    <span class="dr-sep"></span>
+    <button id="dr-eraser">tẩy</button>
+    <button id="dr-undo">↶ hoàn tác</button>
+    <button id="dr-clear">xoá hết</button>
+  </div>
+  <div class="dr-area" id="dr-area"><canvas id="dr-cv" aria-label="Khung vẽ"></canvas></div>
+  <div class="dr-bar">
+    <button id="dr-close">đóng</button>
+    <button id="dr-save">lưu về máy</button>
+    <button id="dr-paste" class="done">dán vào sổ</button>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -475,7 +518,7 @@ function go(n){
   idx=n; updatePager();
 }
 addEventListener("keydown",e=>{
-  if(R.classList.contains("open")||$("ask").classList.contains("open")||$("login").classList.contains("open")||document.activeElement?.isContentEditable) return;
+  if(R.classList.contains("open")||$("ask").classList.contains("open")||$("login").classList.contains("open")||$("draw").classList.contains("open")||document.activeElement?.isContentEditable) return;
   if(e.key==="ArrowRight") go(idx+1);
   if(e.key==="ArrowLeft") go(idx-1);
 });
@@ -605,9 +648,93 @@ document.querySelector('[data-act="reset"]').onclick=()=>{
   ask("Xoá hết thay đổi và quay về trang mẫu?").then(ok=>{if(ok){state=structuredClone(DEFAULT_STATE);idx=0;save();render()}})
 };
 addEventListener("keydown",e=>{
-  if(!editing||$("ask").classList.contains("open")) return;
+  if(!editing||$("ask").classList.contains("open")||$("draw").classList.contains("open")) return;
   if(e.key==="Escape"){document.activeElement?.isContentEditable?document.activeElement.blur():setEditing(false)}
   if((e.key==="Delete"||e.key==="Backspace")&&selected&&!document.activeElement?.isContentEditable) removeItem(selected.dataset.id);
+});
+
+/* ---------- bảng vẽ tay: vẽ bằng chuột / ngón tay, dán vào sổ hoặc lưu về máy ---------- */
+const DR=$("draw"), cv=$("dr-cv"), cx=cv.getContext("2d");
+let strokes=[], cur=null, dColor="#3a2c20", dSize=10, erasing=false;
+function drStyle(st){cx.strokeStyle=cx.fillStyle=st.erase?"#fff":st.color;cx.lineWidth=st.size;cx.lineCap="round";cx.lineJoin="round"}
+function drPaint(st){
+  const q=st.pts; drStyle(st); cx.beginPath();
+  if(q.length===1){cx.arc(q[0][0],q[0][1],st.size/2,0,Math.PI*2);cx.fill();return}
+  cx.moveTo(q[0][0],q[0][1]);
+  for(let i=1;i<q.length-1;i++) cx.quadraticCurveTo(q[i][0],q[i][1],(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2);
+  const l=q[q.length-1]; cx.lineTo(l[0],l[1]); cx.stroke();
+}
+function drRedraw(){cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);strokes.forEach(drPaint)}
+function drFit(){
+  const a=$("dr-area"); if(!a.clientWidth) return;
+  const k=Math.min(a.clientWidth/cv.width,a.clientHeight/cv.height);
+  cv.style.width=Math.floor(cv.width*k)+"px"; cv.style.height=Math.floor(cv.height*k)+"px";
+}
+const drRO=new ResizeObserver(drFit); drRO.observe($("dr-area"));
+function openDraw(){
+  select(null); DR.classList.add("open");
+  if(!strokes.length){ // giấy dọc trên điện thoại, giấy ngang trên máy tính
+    const a=$("dr-area"), tall=a.clientHeight>a.clientWidth;
+    cv.width=tall?900:1200; cv.height=tall?1200:900; drRedraw();
+  }
+  drFit();
+}
+const closeDraw=()=>{DR.classList.remove("open");cur=null};
+const drPt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.addEventListener("pointerdown",e=>{
+  if(cur) return; e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  cur={color:dColor,size:erasing?dSize*2.5:dSize,erase:erasing,pts:[drPt(e)],id:e.pointerId};
+  strokes.push(cur); drPaint(cur);
+});
+cv.addEventListener("pointermove",e=>{
+  if(!cur||e.pointerId!==cur.id) return;
+  const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+  for(const ev of evs){
+    const p=drPt(ev), q=cur.pts, last=q[q.length-1];
+    if(Math.hypot(p[0]-last[0],p[1]-last[1])<1.5) continue;
+    q.push(p); const n=q.length, b=q[n-2];
+    const from=n>2?[(q[n-3][0]+b[0])/2,(q[n-3][1]+b[1])/2]:q[0];
+    drStyle(cur); cx.beginPath(); cx.moveTo(from[0],from[1]);
+    cx.quadraticCurveTo(b[0],b[1],(b[0]+p[0])/2,(b[1]+p[1])/2); cx.stroke();
+  }
+});
+const drEnd=e=>{if(cur&&e.pointerId===cur.id){cur=null;drRedraw()}};
+cv.addEventListener("pointerup",drEnd); cv.addEventListener("pointercancel",drEnd);
+function drMark(){
+  DR.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",!erasing&&b.dataset.c===dColor));
+  DR.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",+b.dataset.s===dSize));
+  $("dr-eraser").classList.toggle("on",erasing);
+}
+DR.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{dColor=b.dataset.c;erasing=false;drMark()});
+DR.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{dSize=+b.dataset.s;drMark()});
+$("dr-eraser").onclick=()=>{erasing=!erasing;drMark()};
+const drUndo=()=>{strokes.pop();drRedraw()};
+$("dr-undo").onclick=drUndo;
+$("dr-clear").onclick=()=>{if(strokes.length) ask("Xoá hết bản vẽ này?").then(ok=>{if(ok){strokes=[];drRedraw()}})};
+$("dr-close").onclick=closeDraw; // đóng tạm: mở lại vẫn còn bản vẽ
+const drBlob=type=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("toBlob")),type,.9));
+$("dr-save").onclick=async()=>{
+  if(!strokes.length){say("Vẽ gì đó trước đã nhé ✎");return}
+  const url=URL.createObjectURL(await drBlob("image/png")), a=document.createElement("a");
+  a.href=url; a.download="tranh-ve-"+new Date().toLocaleDateString("vi-VN").replace(/\//g,"-")+".png";
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+$("dr-paste").onclick=async()=>{
+  if(!strokes.length){say("Vẽ gì đó trước đã nhé ✎");return}
+  const b=$("dr-paste"); b.disabled=true; say("đang dán vào sổ…");
+  try{
+    const src=await upload(await drBlob("image/jpeg")), w=cv.width>cv.height?320:250;
+    closeDraw(); strokes=[];
+    add({kind:"photo",type:"ve",src,caption:"",tape:TAPES[Math.floor(Math.random()*4)],w,...spot(w)});
+    say("Đã dán tranh vào sổ ✿");
+  }catch(err){say("Chưa dán được — thử lại nhé.")}
+  b.disabled=false;
+};
+document.querySelector('[data-act="draw"]').onclick=openDraw;
+addEventListener("keydown",e=>{
+  if(!DR.classList.contains("open")||$("ask").classList.contains("open")) return;
+  if(e.key==="Escape") closeDraw();
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();drUndo()}
 });
 
 /* ---------- xem bài ---------- */

@@ -28,6 +28,7 @@ Trạng thái hiện tại của **phương án 2** (cập nhật 05.12.2026, l�
 - Đã bỏ: tách trà, kẹp giấy, hộp phim, thanh chọn bố cục A/B/C.
 - **Bản web (05.12.2026):** `index.html` (trang chủ) là bản sao của `phuong-an-2.html` để đưa lên mạng: tiêu đề "sổ tay của em", và hộp hỏi/thông báo nằm ngay trong trang thay cho `confirm`/`alert` (trang trên web chặn hai hộp thoại này). Đã đăng tại https://claude.ai/artifact/4dcUqWkHnA525qwvH6B1Xo, hiện chỉ chủ tài khoản xem được, muốn gửi người khác thì bấm Share trên trang đó. Sửa `phuong-an-2.html` xong thì nhớ chép thay đổi sang `index.html` rồi đăng lại.
 - **Lưu lên máy chủ (05.12.2026):** `index.html` giờ là bản chính, dùng Supabase (project `ddeqwtgydwktdxlxrpwi`). Ai cũng xem được; bấm bút chì sẽ hiện ô đăng nhập, chỉ tài khoản có trong bảng `chu_so` mới sửa được. Dữ liệu sổ nằm ở bảng `sotay` (dòng id=1), ảnh ở kho `anh`. Lệnh tạo bảng và luật khoá ở `supabase/setup.sql`. `phuong-an-2.html` là bản cũ, chỉ lưu trong trình duyệt. Link Claude (artifact) không gọi được Supabase, nên bản dùng thật là GitHub Pages.
+- **Vẽ tay (05.12.2026):** trong chế độ chỉnh sửa có nút "+ vẽ tay" mở bảng trắng (6 màu, 3 cỡ nét, tẩy, hoàn tác, xoá hết). "dán vào sổ" tải tranh lên kho `anh` thành một món tranh vẽ; "lưu về máy" tải file PNG.
 
 Việc có thể làm tiếp:
 1. Thay tranh/ảnh tạm bằng tranh vẽ và ảnh thật của bạn ấy (sẽ gửi file).
