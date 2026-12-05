@@ -1010,8 +1010,14 @@ function drRedraw(){
 }
 function drHist(){$("dr-undo").disabled=!acts.length;$("dr-redo").disabled=!redo.length}
 function drPush(a){acts.push(a);redo=[];drHist()}
+// giấy ngang trên máy tính, giấy dọc trên điện thoại cầm dọc; chỉ đổi khi giấy còn trắng
+function drOrient(){
+  if(acts.length||redo.length||cur) return;
+  const tall=innerWidth<640&&innerHeight>innerWidth, w=tall?900:1500, h=tall?1200:1000;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;snap=null;drRedraw()}
+}
 function drFit(){
-  const a=$("dr-area"); if(!a.clientWidth) return;
+  const a=$("dr-area"); if(!a.clientWidth) return; drOrient();
   const k=Math.min((a.clientWidth-16)/cv.width,(a.clientHeight-16)/cv.height);
   cv.style.width=Math.floor(cv.width*k)+"px"; cv.style.height=Math.floor(cv.height*k)+"px";
 }
@@ -1020,11 +1026,7 @@ function openDraw(){
   if(DR.classList.contains("open")) return;
   select(null); DR.classList.add("open"); ovOpen("draw",()=>{DR.classList.remove("open");cur=null;pend=null;$("dr-sheet").classList.remove("open")});
   drZoom.reset();
-  if(!acts.length&&!redo.length){ // giấy dọc trên điện thoại, giấy ngang trên máy tính
-    const a=$("dr-area"), tall=a.clientHeight>a.clientWidth;
-    cv.width=tall?900:1200; cv.height=tall?1200:900; snap=null; drRedraw();
-  }
-  drFit(); drHist();
+  drOrient(); drFit(); drHist();
 }
 const closeDraw=()=>ovClose("draw");
 let handMode=false;
