@@ -92,6 +92,9 @@
   .t-sun{background-color:#f0c45a}.t-leaf{background-color:#a9c084}.t-rose{background-color:#eab4a2}.t-sky{background-color:#a9c4da}
   .photo{background:#fff;padding:10px 10px 12px;box-shadow:0 10px 22px -12px rgba(0,0,0,.45)}
   .photo .pic img,.photo .pic svg{display:block;width:100%;height:auto;pointer-events:none}
+  /* đã kéo riêng chiều cao: ảnh lấp kín khung (cắt bớt phần thừa), không bị méo */
+  .photo .pic.fh{overflow:hidden}
+  .photo .pic.fh img,.photo .pic.fh svg{height:100%;object-fit:cover}
   .photo .cap{display:block;text-align:center;font-size:19px;color:var(--soft);margin-top:8px;min-height:26px;line-height:1.3}
   .note{padding:22px 20px 22px;font-size:21px;line-height:1.45;box-shadow:0 10px 18px -12px rgba(0,0,0,.4);min-height:150px}
   .note .txt{display:block;white-space:pre-wrap;word-break:break-word}
@@ -188,6 +191,9 @@
   .h-del{top:calc(var(--hs) / -2 - 6px);right:calc(var(--hs) / -2 - 6px);background:#c0504d;cursor:pointer}
   .h-rot{top:calc(var(--hs) * -1.7);left:50%;margin-left:calc(var(--hs) / -2);cursor:grab}
   .h-size{bottom:calc(var(--hs) / -2 - 6px);right:calc(var(--hs) / -2 - 6px);cursor:nwse-resize}
+  .h-w,.h-h{border-radius:999px;background:#fbf6ea;color:var(--navy);border:2px solid var(--navy)}
+  .h-w{top:50%;margin-top:calc(var(--hs) / -2);right:calc(var(--hs) / -2 - 6px);cursor:ew-resize}
+  .h-h{left:50%;margin-left:calc(var(--hs) / -2);bottom:calc(var(--hs) / -2 - 6px);cursor:ns-resize}
   .h-pen{bottom:calc(var(--hs) / -2 - 6px);left:calc(var(--hs) / -2 - 6px);background:var(--sun);color:var(--ink);cursor:pointer}
 
 
@@ -713,7 +719,7 @@ function makeItem(it){
   }else{
     d.append(field("span","label","label",it.label,"nhãn"), field("span","txt","text",it.text,"viết gì đó…"), field("small","","date",it.date,"ngày"));
   }
-  for(const [c,s] of [["h-del","×"],["h-rot","⟳"],["h-size","⤡"]]){const h=document.createElement("span");h.className="h "+c;h.textContent=s;d.append(h)}
+  for(const [c,s] of [["h-del","×"],["h-rot","⟳"],["h-size","⤡"],["h-w","↔"],["h-h","↕"]]){const h=document.createElement("span");h.className="h "+c;h.textContent=s;d.append(h)}
   if(it.kind==="photo"&&it.type==="ve"&&it.src){const h=document.createElement("span");h.className="h h-pen";h.textContent="✎";h.title="Vẽ tiếp";d.append(h)} // tranh vẽ: mở lại bảng vẽ để vẽ tiếp
   place(d,it);
   return d;
@@ -721,6 +727,10 @@ function makeItem(it){
 function place(d,it){
   d.style.left=it.x+"px";d.style.top=it.y+"px";d.style.width=it.w+"px";d.style.zIndex=it.z||1;
   d.style.setProperty("--rot",(it.rot||0)+"deg");
+  // chiều cao riêng (it.h): ảnh = cao khung ảnh, giấy nhớ = cao tối thiểu của tờ giấy
+  const pic=d.querySelector(".pic");
+  if(pic){pic.style.height=it.h?it.h+"px":"";pic.classList.toggle("fh",!!it.h)}
+  else d.style.minHeight=it.h?it.h+"px":"";
 }
 function mk(cls){const e=document.createElement("div");e.className=cls;return e}
 const HEAD=$("head"), ABOUT=$("about"), SEC_HEAD=$("sec-head");
@@ -852,19 +862,23 @@ pagesEl.addEventListener("pointerdown",e=>{
   const it=find(d.dataset.id);
   if(e.target.classList.contains("h-del")){ask("Bỏ món này khỏi trang?").then(ok=>{if(ok)removeItem(it.id)});return}
   if(e.target.classList.contains("h-pen")){e.preventDefault();openDraw(it.id);return}
-  const mode=e.target.classList.contains("h-rot")?"rot":e.target.classList.contains("h-size")?"size":"move";
+  const cl=e.target.classList, mode=cl.contains("h-rot")?"rot":cl.contains("h-size")?"size":cl.contains("h-w")?"w":cl.contains("h-h")?"h":"move";
   // món đã chọn + bấm vào chữ => sửa chữ, không kéo
   if(mode==="move"&&d.classList.contains("sel")&&e.target.closest("[data-f]")) return;
   e.preventDefault(); document.activeElement?.blur?.();
   select(d); it.z=maxZ()+1; d.style.zIndex=it.z;
   const r=d.getBoundingClientRect();
-  drag={d,it,mode,x0:e.clientX,y0:e.clientY,ix:it.x,iy:it.y,w0:it.w,cx:r.left+r.width/2,cy:r.top+r.height/2,maxY:d.parentElement.clientHeight-60};
+  const pic=d.querySelector(".pic"), h0=pic?pic.offsetHeight:d.offsetHeight;
+  if((mode==="w"||mode==="h")&&!it.h) it.h=h0; // kéo riêng một chiều: giữ nguyên chiều kia
+  drag={d,it,mode,x0:e.clientX,y0:e.clientY,ix:it.x,iy:it.y,w0:it.w,h0:it.h||h0,cx:r.left+r.width/2,cy:r.top+r.height/2,maxY:d.parentElement.clientHeight-60};
 });
 addEventListener("pointermove",e=>{
   if(!drag) return;
   const {d,it,mode}=drag, dx=(e.clientX-drag.x0)/S, dy=(e.clientY-drag.y0)/S;
   if(mode==="move"){it.x=Math.round(Math.min(BOARD_W-60,Math.max(-80,drag.ix+dx)));it.y=Math.round(Math.min(drag.maxY,Math.max(-40,drag.iy+dy)))}
-  if(mode==="size"){it.w=Math.round(Math.min(840,Math.max(110,drag.w0+dx)))}
+  if(mode==="size"){it.w=Math.round(Math.min(840,Math.max(110,drag.w0+dx))); if(it.h) it.h=Math.round(Math.max(60,drag.h0*it.w/drag.w0))} // góc: phóng to / thu nhỏ giữ tỉ lệ
+  if(mode==="w"){it.w=Math.round(Math.min(840,Math.max(110,drag.w0+dx)))}  // mép phải: chỉ đổi chiều rộng
+  if(mode==="h"){it.h=Math.round(Math.min(1400,Math.max(60,drag.h0+dy)))}  // mép dưới: chỉ đổi chiều cao
   if(mode==="rot"){let a=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI+90;if(a>180)a-=360;it.rot=Math.abs(a)<3?0:Math.round(a)}
   place(d,it);
 });
