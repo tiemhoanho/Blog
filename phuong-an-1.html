@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>góc nhỏ của em</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Patrick+Hand&family=Dancing+Script:wght@600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4ecdc; --paper-2:#ebe0c9; --ink:#3b2f24; --ink-soft:#7a6a58;
+    --sun:#e3a82b; --leaf:#7f9a5a; --guitar:#7a2f22; --line:#d8c9ad;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Lora",Georgia,serif; line-height:1.7;
+    min-height:100vh; position:relative;
+  }
+  /* film grain like the photo */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.18;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* header */
+  header{padding:56px 0 28px;text-align:center}
+  .logo{font-family:"Dancing Script",cursive;font-size:clamp(44px,7vw,72px);line-height:1.1;color:var(--ink)}
+  .logo span{color:var(--sun)}
+  .tagline{font-family:"Patrick Hand",cursive;font-size:21px;color:var(--ink-soft);margin-top:6px}
+  nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:26px}
+  nav button{
+    font-family:"Patrick Hand",cursive;font-size:19px;background:none;border:1.5px dashed transparent;
+    color:var(--ink-soft);padding:4px 16px;border-radius:999px;cursor:pointer;transition:.2s;
+  }
+  nav button:hover{color:var(--ink)}
+  nav button.active{border-color:var(--ink);color:var(--ink);background:var(--paper-2)}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;margin:28px 0 72px}
+  .polaroid{
+    background:#fffaf0;padding:14px 14px 56px;box-shadow:0 18px 40px -18px rgba(59,47,36,.45);
+    transform:rotate(-2.5deg);position:relative;cursor:pointer;transition:transform .35s;
+  }
+  .polaroid:hover{transform:rotate(-1deg) scale(1.01)}
+  .polaroid img{width:100%;display:block;filter:sepia(.12) contrast(.98)}
+  .polaroid figcaption{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-family:"Patrick Hand",cursive;font-size:22px;color:var(--ink-soft)}
+  .tape{position:absolute;width:110px;height:30px;background:rgba(227,168,43,.45);top:-14px;left:50%;transform:translateX(-50%) rotate(3deg)}
+  .hero-text .kicker{font-family:"Patrick Hand",cursive;color:var(--leaf);font-size:20px}
+  .hero-text h1{font-size:clamp(30px,4vw,44px);line-height:1.2;margin:8px 0 18px;font-weight:600}
+  .hero-text p{color:var(--ink-soft);font-size:17px}
+  .read-more{
+    display:inline-block;margin-top:22px;font-family:"Patrick Hand",cursive;font-size:20px;color:var(--ink);
+    text-decoration:none;border-bottom:2px solid var(--sun);cursor:pointer;background:none;border-top:0;border-left:0;border-right:0;
+  }
+
+  /* section title */
+  .sec-title{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+  .sec-title h2{font-family:"Dancing Script",cursive;font-size:38px;font-weight:600;white-space:nowrap}
+  .sec-title::after{content:"";flex:1;border-top:1.5px dashed var(--line)}
+
+  /* grid of posts */
+  .grid{columns:3 280px;column-gap:28px}
+  .card{
+    break-inside:avoid;margin-bottom:28px;background:#fbf5e8;border:1px solid var(--line);
+    border-radius:4px;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px -16px rgba(59,47,36,.4)}
+  .card .art{display:block;width:100%;background:var(--paper-2)}
+  .card .art svg,.card .art img{display:block;width:100%;height:auto}
+  .card .body{padding:16px 18px 18px}
+  .tag{font-family:"Patrick Hand",cursive;font-size:16px;padding:1px 10px;border-radius:999px;display:inline-block}
+  .tag.ve{background:#f5dca0;color:#7a5410}
+  .tag.anh{background:#dde5cc;color:#4d6232}
+  .tag.viet{background:#ecd3c8;color:var(--guitar)}
+  .card h3{font-size:20px;line-height:1.35;margin:8px 0 6px;font-weight:600}
+  .card p{font-size:15px;color:var(--ink-soft)}
+  .card .date{font-family:"Patrick Hand",cursive;font-size:15px;color:var(--ink-soft);margin-top:10px}
+  .card.note{background:#fffaf0;border:none;box-shadow:0 1px 0 var(--line);
+    background-image:repeating-linear-gradient(transparent 0 31px,#e6d8bd 31px 32px);}
+  .card.note .body{padding:24px 24px 22px}
+  .card.note blockquote{font-family:"Patrick Hand",cursive;font-size:22px;line-height:32px;color:var(--ink)}
+  .card.hidden{display:none}
+
+  /* about */
+  .about{display:grid;grid-template-columns:160px 1fr;gap:32px;align-items:center;margin:80px 0 40px;
+    padding:32px;border:1.5px dashed var(--line);border-radius:8px}
+  .avatar{width:160px;height:160px;border-radius:50%;overflow:hidden;border:6px solid #fffaf0;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+  .avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+  .about h3{font-family:"Dancing Script",cursive;font-size:34px}
+  .about p{color:var(--ink-soft)}
+
+  footer{text-align:center;padding:40px 0 56px;font-family:"Patrick Hand",cursive;color:var(--ink-soft);font-size:18px}
+
+  /* reader modal */
+  .reader{position:fixed;inset:0;background:rgba(43,34,26,.55);display:none;z-index:50;overflow-y:auto;padding:40px 16px}
+  .reader.open{display:block}
+  .sheet{max-width:720px;margin:0 auto;background:var(--paper);border-radius:6px;overflow:hidden;position:relative;animation:up .35s ease}
+  @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .sheet .cover svg,.sheet .cover img{display:block;width:100%;height:auto}
+  .sheet article{padding:36px 48px 48px}
+  .sheet h1{font-size:34px;line-height:1.25;margin:10px 0 6px}
+  .sheet .meta{font-family:"Patrick Hand",cursive;color:var(--ink-soft);font-size:17px;margin-bottom:24px}
+  .sheet article p{font-size:18px;margin-bottom:16px}
+  .sheet article p:first-of-type::first-letter{font-family:"Dancing Script",cursive;font-size:58px;float:left;line-height:.9;margin:6px 8px 0 0;color:var(--sun)}
+  .close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:none;background:#fffaf0;font-size:22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:2}
+
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;gap:36px}
+    .about{grid-template-columns:1fr;text-align:center;justify-items:center}
+    .sheet article{padding:28px 22px 36px}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="logo">góc nhỏ <span>của em</span></div>
+    <div class="tagline">tranh vẽ vụng · ảnh chụp vội · vài dòng linh tinh</div>
+    <nav id="filters">
+      <button class="active" data-f="all">tất cả</button>
+      <button data-f="ve">tranh em vẽ</button>
+      <button data-f="anh">ảnh em thích</button>
+      <button data-f="viet">em viết</button>
+    </nav>
+  </header>
+
+  <!-- bài nổi bật -->
+  <section class="hero">
+    <figure class="polaroid" data-open="p1">
+      <div class="tape"></div>
+      <img src="images/hoa-len.png" alt="Hoa hướng dương móc len cài trên đầu đàn guitar">
+      <figcaption>hướng dương cho cây đàn cũ ✿</figcaption>
+    </figure>
+    <div class="hero-text">
+      <div class="kicker">bài mới nhất</div>
+      <h1>Em móc một bông hướng dương cho cây đàn không ai chơi</h1>
+      <p>Cây đàn dựng ở góc phòng lâu lắm rồi. Tối nay đèn vàng hắt bóng lên tường, em cài lên đó bông hướng dương với mấy nhánh lá móc len hôm trước — tự nhiên góc phòng thấy ấm hẳn.</p>
+      <button class="read-more" data-open="p1">đọc tiếp →</button>
+    </div>
+  </section>
+
+  <div class="sec-title"><h2>nhật ký</h2></div>
+
+  <section class="grid" id="grid">
+
+    <!-- tranh vẽ -->
+    <article class="card" data-type="ve" data-open="p2">
+      <div class="art">
+        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="300" fill="#efe2c4"/>
+          <circle cx="210" cy="80" r="34" fill="#f2c45a" opacity=".85"/>
+          <path d="M0 230 Q80 190 150 220 T300 205 V300 H0Z" fill="#a9b98a"/>
+          <path d="M0 255 Q90 230 170 252 T300 245 V300 H0Z" fill="#7f9a5a"/>
+          <g stroke="#3b2f24" stroke-width="2.5" fill="none" stroke-linecap="round">
+            <path d="M95 250 Q92 200 100 150"/><path d="M100 190 Q120 180 128 192"/>
+          </g>
+          <g transform="translate(100 140)">
+            <g fill="#e3a82b" stroke="#3b2f24" stroke-width="1.5">
+              <ellipse rx="9" ry="20" transform="rotate(0) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(45) translate(0 -24)"/>
+              <ellipse rx="9" ry="20" transform="rotate(90) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(135) translate(0 -24)"/>
+              <ellipse rx="9" ry="20" transform="rotate(180) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(225) translate(0 -24)"/>
+              <ellipse rx="9" ry="20" transform="rotate(270) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(315) translate(0 -24)"/>
+            </g>
+            <circle r="16" fill="#6b4a2a" stroke="#3b2f24" stroke-width="1.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body">
+        <span class="tag ve">tranh em vẽ</span>
+        <h3>Đồi hướng dương lúc chiều</h3>
+        <p>Màu nước, vẽ trong lúc đợi mưa tạnh.</p>
+        <div class="date">28 tháng 11</div>
+      </div>
+    </article>
+
+    <!-- viết -->
+    <article class="card note" data-type="viet" data-open="p3">
+      <div class="body">
+        <span class="tag viet">em viết</span>
+        <blockquote>"có những ngày chẳng làm được gì to tát, chỉ cần pha một cốc trà và ngồi nhìn nắng là đủ rồi."</blockquote>
+        <div class="date">25 tháng 11</div>
+      </div>
+    </article>
+
+    <!-- ảnh -->
+    <article class="card" data-type="anh" data-open="p1">
+      <div class="art"><img src="images/hoa-len.png" alt="Hoa móc len trên đàn guitar" style="aspect-ratio:4/5;object-fit:cover;object-position:60% 40%"></div>
+      <div class="body">
+        <span class="tag anh">ảnh em thích</span>
+        <h3>Bóng hoa trên tường</h3>
+        <p>Thích cái bóng hơn cả bông hoa.</p>
+        <div class="date">02 tháng 12</div>
+      </div>
+    </article>
+
+    <!-- tranh vẽ 2: con mèo -->
+    <article class="card" data-type="ve" data-open="p4">
+      <div class="art">
+        <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="240" fill="#e9dcc0"/>
+          <rect x="40" y="30" width="110" height="130" rx="4" fill="#cfdbe6" stroke="#3b2f24" stroke-width="2"/>
+          <path d="M95 30 V160 M40 95 H150" stroke="#3b2f24" stroke-width="2"/>
+          <circle cx="120" cy="58" r="12" fill="#fff6d6"/>
+          <rect x="20" y="160" width="260" height="14" fill="#a6714b"/>
+          <g stroke="#3b2f24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M190 160 Q180 120 200 105 L196 84 L212 98 Q222 94 232 98 L246 84 L244 106 Q262 122 252 160Z" fill="#e7b075"/>
+            <path d="M252 150 Q285 150 278 125" fill="none"/>
+            <path d="M210 118 q4 3 8 0 M228 118 q4 3 8 0" fill="none"/>
+            <path d="M220 126 l2 2 l2 -2" fill="none"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body">
+        <span class="tag ve">tranh em vẽ</span>
+        <h3>Mèo nhà bên ngủ trên bậu cửa</h3>
+        <p>Bút chì màu, ngày thứ 4 của thử thách vẽ mỗi ngày.</p>
+        <div class="date">20 tháng 11</div>
+      </div>
+    </article>
+
+    <!-- ảnh 2 (placeholder) -->
+    <article class="card" data-type="anh" data-open="p5">
+      <div class="art">
+        <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c98b"/><stop offset="1" stop-color="#e98e6a"/></linearGradient></defs>
+          <rect width="300" height="200" fill="url(#sky)"/>
+          <circle cx="150" cy="130" r="38" fill="#fde3a7"/>
+          <path d="M0 140 H300 V200 H0Z" fill="#6f7f8f"/>
+          <path d="M0 150 H300 M30 165 H270 M70 180 H230" stroke="#fde3a7" stroke-width="2" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="body">
+        <span class="tag anh">ảnh em thích</span>
+        <h3>Hoàng hôn ở biển, chụp bằng máy film</h3>
+        <div class="date">14 tháng 11</div>
+      </div>
+    </article>
+
+    <!-- viết 2 -->
+    <article class="card" data-type="viet" data-open="p6">
+      <div class="body">
+        <span class="tag viet">em viết</span>
+        <h3>Danh sách những điều nhỏ làm em vui tháng này</h3>
+        <p>Mùi len mới, tiếng mưa đêm, một bài hát cũ bất chợt phát ra từ quán cà phê ven đường…</p>
+        <div class="date">10 tháng 11</div>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="about">
+    <div class="avatar"><img src="images/hoa-len.png" alt=""></div>
+    <div>
+      <h3>xin chào, là em đây ~</h3>
+      <p>Em thích vẽ vời, móc len và chụp mấy thứ nhỏ xíu xung quanh mình. Chỗ này là nơi em cất tranh, cất ảnh, và viết vài dòng cho chính mình đọc lại sau này. Cảm ơn bạn đã ghé qua nhé.</p>
+    </div>
+  </section>
+
+  <footer>làm bằng ♡ và rất nhiều cuộn len · 2026</footer>
+</div>
+
+<!-- trang đọc bài -->
+<div class="reader" id="reader" aria-hidden="true">
+  <div class="sheet">
+    <button class="close" aria-label="Đóng">×</button>
+    <div class="cover" id="r-cover"></div>
+    <article>
+      <span class="tag" id="r-tag"></span>
+      <h1 id="r-title"></h1>
+      <div class="meta" id="r-date"></div>
+      <div id="r-body"></div>
+    </article>
+  </div>
+</div>
+
+<script>
+  // Nội dung các bài viết — sau này em chỉ cần thêm bài vào đây
+  const posts = {
+    p1:{type:"anh",tag:"ảnh em thích",date:"02 tháng 12, 2026",
+      title:"Em móc một bông hướng dương cho cây đàn không ai chơi",
+      cover:'<img src="images/hoa-len.png" alt="">',
+      body:["Cây đàn dựng ở góc phòng lâu lắm rồi, dây đã chùng, phím đã bám bụi. Tối nay đèn vàng hắt bóng lên tường, em cài lên đó bông hướng dương với mấy nhánh lá móc len hôm trước.",
+            "Bông hướng dương mất gần ba buổi tối mới xong — cánh hoa phải móc lại hai lần vì len vàng bị lệch màu. Mấy bông hoa trắng nhỏ thì nhanh hơn, mỗi bông chừng hai mươi phút.",
+            "Điều em thích nhất lại là cái bóng in trên tường. Nó to hơn, mềm hơn, và trông như một khu vườn nhỏ đang mọc ra từ cây đàn vậy."]},
+    p2:{type:"ve",tag:"tranh em vẽ",date:"28 tháng 11, 2026",title:"Đồi hướng dương lúc chiều",
+      body:["Bức này em vẽ bằng màu nước trong lúc đợi mưa tạnh. Ban đầu chỉ định vẽ một bông, rồi tự nhiên muốn có cả một ngọn đồi.",
+            "Màu xanh lá em pha hơi đục một chút cho giống ảnh film. Không hoàn hảo, nhưng em thích."]},
+    p3:{type:"viet",tag:"em viết",date:"25 tháng 11, 2026",title:"Một cốc trà và chút nắng",
+      body:["Có những ngày chẳng làm được gì to tát, chỉ cần pha một cốc trà và ngồi nhìn nắng là đủ rồi.",
+            "Em đang tập không tự trách mình vì những ngày như vậy."]},
+    p4:{type:"ve",tag:"tranh em vẽ",date:"20 tháng 11, 2026",title:"Mèo nhà bên ngủ trên bậu cửa",
+      body:["Ngày thứ tư của thử thách vẽ mỗi ngày. Con mèo cam nhà bên chiều nào cũng nằm đúng chỗ đó, nên em vẽ nó luôn.",
+            "Bút chì màu, giấy kraft. Lần sau em sẽ thử vẽ lúc nó đang ngáp."]},
+    p5:{type:"anh",tag:"ảnh em thích",date:"14 tháng 11, 2026",title:"Hoàng hôn ở biển, chụp bằng máy film",
+      body:["Cuộn film đầu tiên em tự rửa. Hơn nửa cuộn bị cháy sáng, nhưng tấm này thì giữ lại được.",
+            "(Chỗ này em sẽ thay bằng ảnh thật của em nhé.)"]},
+    p6:{type:"viet",tag:"em viết",date:"10 tháng 11, 2026",title:"Danh sách những điều nhỏ làm em vui tháng này",
+      body:["Mùi len mới mở túi. Tiếng mưa đêm gõ lên mái tôn. Một bài hát cũ bất chợt phát ra từ quán cà phê ven đường.",
+            "Bạn gửi tin nhắn hỏi đã ăn gì chưa. Bông hoa móc len đầu tiên không bị lệch cánh. Cây đàn cũ, giờ có hoa."]}
+  };
+
+  const reader = document.getElementById('reader');
+  function openPost(id){
+    const p = posts[id]; if(!p) return;
+    const card = document.querySelector(`.card[data-open="${id}"] .art`);
+    document.getElementById('r-cover').innerHTML = p.cover || (card ? card.innerHTML : '');
+    const tag = document.getElementById('r-tag');
+    tag.className = 'tag ' + p.type; tag.textContent = p.tag;
+    document.getElementById('r-title').textContent = p.title;
+    document.getElementById('r-date').textContent = p.date;
+    document.getElementById('r-body').innerHTML = p.body.map(t => `<p>${t}</p>`).join('');
+    reader.classList.add('open'); reader.setAttribute('aria-hidden','false');
+    reader.scrollTop = 0; document.body.style.overflow = 'hidden';
+  }
+  function closePost(){ reader.classList.remove('open'); reader.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+
+  document.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openPost(el.dataset.open)));
+  reader.addEventListener('click', e => { if(e.target === reader || e.target.classList.contains('close')) closePost(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closePost(); });
+
+  // lọc theo loại bài
+  document.querySelectorAll('#filters button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('#filters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    document.querySelectorAll('#grid .card').forEach(c => c.classList.toggle('hidden', f !== 'all' && c.dataset.type !== f));
+  }));
+</script>
+</body>
+</html>

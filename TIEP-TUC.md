@@ -7,7 +7,7 @@ Dán đoạn dưới đây vào Claude (mở trong thư mục chứa các file n
 Mình đang làm demo một trang blog cá nhân cho một bạn nữ. Bạn ấy muốn: **kiểu blog, đăng tranh bạn ấy vẽ, đăng ảnh bạn ấy thích, và viết bài trên đó**. Phong cách lấy cảm hứng từ tấm ảnh `images/hoa-len.png` (hoa hướng dương + hoa trắng móc len cài trên đầu đàn guitar, đèn vàng, bóng đổ trên tường, ảnh nhiễu hạt như film).
 
 Các file trong thư mục:
-- `index.html` — phương án 1: nền kem sáng, polaroid bài nổi bật, lưới bài kiểu Pinterest, nút lọc (tất cả / tranh em vẽ / ảnh em thích / em viết).
+- `phuong-an-1.html` — phương án 1: nền kem sáng, polaroid bài nổi bật, lưới bài kiểu Pinterest, nút lọc (tất cả / tranh em vẽ / ảnh em thích / em viết).
 - `phuong-an-2.html` — **PHƯƠNG ÁN ĐÃ CHỌN**: cuốn sổ tay gáy lò xo, giấy kẻ dòng, đặt trên mặt bàn gỗ có ánh đèn vàng; tranh/ảnh dán kiểu polaroid có băng dính washi; bài viết là giấy note màu; tab giấy màu ở mép sổ để lọc; bấm bài mở trang đọc.
 - `phuong-an-3.html` — phương án 3: tạp chí nền tối "đèn vàng", ảnh phim kéo ngang.
 - `images/hoa-len.png` — ảnh thật duy nhất; các tranh/ảnh khác đang là SVG vẽ tạm, nội dung bài viết là văn mẫu.
@@ -26,7 +26,7 @@ Trạng thái hiện tại của **phương án 2** (cập nhật 05.12.2026, l�
 - **Bấm bút chì = chế độ chỉnh sửa:** thêm tranh vẽ / ảnh (chọn file, tự thu nhỏ), thêm giấy nhớ vàng/xanh/hồng, kéo để đặt tự do, nút ⟳ xoay, ⤡ đổi cỡ, × xoá, bấm lần nữa vào chữ để sửa chữ; "khôi phục mẫu" về trang ban đầu; "xong ✓" để thoát.
 - Các món trên trang là `state.items` (toạ độ page, x, y, w, rot, z), mẫu ban đầu ở `DEFAULT_STATE`; thay đổi **chỉ lưu trong localStorage của trình duyệt đang dùng** (khoá `sotay-cua-em-v3`) — chưa có máy chủ, người khác mở link sẽ không thấy.
 - Đã bỏ: tách trà, kẹp giấy, hộp phim, thanh chọn bố cục A/B/C.
-- **Bản web (05.12.2026):** `web/index.html` là bản sao của `phuong-an-2.html` để đưa lên mạng: tiêu đề "sổ tay của em", và hộp hỏi/thông báo nằm ngay trong trang thay cho `confirm`/`alert` (trang trên web chặn hai hộp thoại này). Đã đăng tại https://claude.ai/artifact/4dcUqWkHnA525qwvH6B1Xo, hiện chỉ chủ tài khoản xem được, muốn gửi người khác thì bấm Share trên trang đó. Sửa `phuong-an-2.html` xong thì nhớ chép thay đổi sang `web/index.html` rồi đăng lại.
+- **Bản web (05.12.2026):** `index.html` (trang chủ) là bản sao của `phuong-an-2.html` để đưa lên mạng: tiêu đề "sổ tay của em", và hộp hỏi/thông báo nằm ngay trong trang thay cho `confirm`/`alert` (trang trên web chặn hai hộp thoại này). Đã đăng tại https://claude.ai/artifact/4dcUqWkHnA525qwvH6B1Xo, hiện chỉ chủ tài khoản xem được, muốn gửi người khác thì bấm Share trên trang đó. Sửa `phuong-an-2.html` xong thì nhớ chép thay đổi sang `index.html` rồi đăng lại.
 
 Việc có thể làm tiếp:
 1. Thay tranh/ảnh tạm bằng tranh vẽ và ảnh thật của bạn ấy (sẽ gửi file).
