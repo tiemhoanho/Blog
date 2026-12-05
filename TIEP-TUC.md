@@ -27,11 +27,12 @@ Trạng thái hiện tại của **phương án 2** (cập nhật 05.12.2026, l�
 - Các món trên trang là `state.items` (toạ độ page, x, y, w, rot, z), mẫu ban đầu ở `DEFAULT_STATE`; thay đổi **chỉ lưu trong localStorage của trình duyệt đang dùng** (khoá `sotay-cua-em-v3`) — chưa có máy chủ, người khác mở link sẽ không thấy.
 - Đã bỏ: tách trà, kẹp giấy, hộp phim, thanh chọn bố cục A/B/C.
 - **Bản web (05.12.2026):** `index.html` (trang chủ) là bản sao của `phuong-an-2.html` để đưa lên mạng: tiêu đề "sổ tay của em", và hộp hỏi/thông báo nằm ngay trong trang thay cho `confirm`/`alert` (trang trên web chặn hai hộp thoại này). Đã đăng tại https://claude.ai/artifact/4dcUqWkHnA525qwvH6B1Xo, hiện chỉ chủ tài khoản xem được, muốn gửi người khác thì bấm Share trên trang đó. Sửa `phuong-an-2.html` xong thì nhớ chép thay đổi sang `index.html` rồi đăng lại.
+- **Lưu lên máy chủ (05.12.2026):** `index.html` giờ là bản chính, dùng Supabase (project `ddeqwtgydwktdxlxrpwi`). Ai cũng xem được; bấm bút chì sẽ hiện ô đăng nhập, chỉ tài khoản có trong bảng `chu_so` mới sửa được. Dữ liệu sổ nằm ở bảng `sotay` (dòng id=1), ảnh ở kho `anh`. Lệnh tạo bảng và luật khoá ở `supabase/setup.sql`. `phuong-an-2.html` là bản cũ, chỉ lưu trong trình duyệt. Link Claude (artifact) không gọi được Supabase, nên bản dùng thật là GitHub Pages.
 
 Việc có thể làm tiếp:
 1. Thay tranh/ảnh tạm bằng tranh vẽ và ảnh thật của bạn ấy (sẽ gửi file).
 2. Đổi tên chữ ký, tên blog, phần giới thiệu, nội dung bài.
-3. Lưu chỉnh sửa lên máy chủ (để mọi người xem được bản bạn ấy dán), thêm mật khẩu cho chế độ chỉnh sửa, rồi đưa lên mạng để gửi link.
+3. ~~Lưu lên máy chủ + đăng nhập chủ sổ~~ (đã làm bằng Supabase).
 
 Yêu cầu tiếp theo của mình là: …
 
