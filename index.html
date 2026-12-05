@@ -134,7 +134,31 @@
   .hint{position:absolute;right:-250px;top:420px;width:190px;text-align:center;font-size:19px;line-height:1.3;color:#fbecd0;
     text-shadow:0 1px 2px rgba(0,0,0,.45);transform:rotate(-4deg);pointer-events:none;transition:opacity .3s}
   .pencil:focus-visible{outline:3px dashed #fbecd0;outline-offset:6px}
-  .editing .pencil{transform:var(--r) translate(10px,-18px);filter:drop-shadow(14px 22px 10px rgba(35,20,8,.4))}
+  /* ===== dấu hiệu đang chỉnh sửa ===== */
+  /* 1) bút chì lăn lên mép tờ giấy, nghiêng như đang viết */
+  .pencil{transition:transform .6s cubic-bezier(.3,1.3,.5,1),filter .4s}
+  .editing .pencil{--r:translate(46px,44px) rotate(-36deg);filter:drop-shadow(12px 20px 9px rgba(35,20,8,.42))}
+  .editing .props .pencil:hover{transform:var(--r) translateY(-4px)}
+  .mobile.editing .pencil{--r:translate(70px,92px) rotate(-4deg)}
+  /* 2) đồ dùng trên bàn nhấc lên, thỉnh thoảng nhún nhẹ: bấm vào được */
+  .editing .addp,.editing .eraser{transform:var(--r) translateY(-8px);filter:drop-shadow(8px 16px 9px rgba(35,20,8,.5));animation:nudge 5s ease-in-out infinite}
+  .editing .add-paper{animation-delay:.25s}.editing .add-note{animation-delay:.5s}.editing .eraser{animation-delay:.75s}
+  .editing .props .addp:hover,.editing .props .eraser:hover{animation:none;transform:var(--r) translateY(-14px)}
+  @keyframes nudge{0%,84%,100%{transform:var(--r) translateY(-8px)}90%{transform:var(--r) translateY(-18px)}95%{transform:var(--r) translateY(-6px)}}
+  @media(prefers-reduced-motion:reduce){.editing .addp,.editing .eraser{animation:none}.pencil{transition:none}}
+  /* 3) mẩu băng dính viết tay dán ở mép trên tờ giấy; bấm vào là xong */
+  .edit-tag{position:absolute;left:50%;top:-22px;z-index:3;display:none;pointer-events:auto;cursor:pointer;border:0;
+    font:26px "Patrick Hand",cursive;color:var(--ink);padding:6px 26px 4px;transform:translateX(-50%) rotate(-3deg);
+    background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px),rgba(232,178,58,.82);
+    clip-path:polygon(0 8%,3% 0,7% 9%,11% 0,15% 7%,100% 0,97% 12%,100% 25%,97% 40%,100% 55%,97% 70%,100% 85%,97% 100%,0 100%,3% 88%,0 75%,3% 60%,0 45%,3% 30%);
+    box-shadow:0 2px 4px rgba(0,0,0,.12);animation:pop .3s}
+  .edit-tag:hover{filter:brightness(1.05)}
+  .edit-tag:focus-visible{outline:3px dashed var(--navy);outline-offset:4px}
+  .edit-tag .sec{display:none}
+  body.secret .edit-tag{background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px),rgba(159,179,200,.9)}
+  body.secret .edit-tag .sec{display:inline}body.secret .edit-tag .pub{display:none}
+  .editing .edit-tag{display:block}
+  .mobile .edit-tag{left:27%;top:-30px;font-size:36px;padding:8px 32px 6px}
   .editing .hint{opacity:0}
 
   /* --- điện thoại: cùng tỉ lệ trang giấy, đồ vật xếp lên dải bàn phía trên --- */
@@ -342,6 +366,7 @@
 
     <!-- đồ vật trên bàn -->
     <div class="props">
+      <button class="edit-tag" id="edit-tag" title="Bấm để xong"><span class="pub">✎ đang viết… · xong ✓</span><span class="sec">🔒 sổ bí mật · xong ✓</span></button>
       <!-- máy ảnh film -->
       <div class="prop camera" id="camera" role="button" tabindex="-1" aria-label="Sổ bí mật"><svg viewBox="0 0 220 150">
         <rect x="10" y="30" width="200" height="110" rx="10" fill="#2b2724"/>
@@ -885,6 +910,7 @@ function onEraser(){
   if(!document.body.classList.contains("owner")) return;
   ask("Đăng xuất khỏi sổ?").then(ok=>{if(ok) logout()});
 }
+$("edit-tag").onclick=()=>setEditing(false);
 $("eraser").onclick=onEraser;
 $("eraser").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onEraser()}};
 addEventListener("keydown",e=>{
