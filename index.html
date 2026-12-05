@@ -60,15 +60,10 @@
   .rings{position:absolute;z-index:60;left:14px;top:40px;bottom:40px;display:flex;flex-direction:column;justify-content:space-around}
   .rings i{display:block;width:34px;height:14px;border-radius:8px;border:3px solid #9b8b74;background:#c9a77f}
 
-  header{display:flex;justify-content:flex-end;align-items:flex-end;gap:16px;margin-bottom:40px}
+  header{display:flex;justify-content:flex-start;align-items:flex-end;gap:16px;margin-bottom:40px}
   h1{font-family:"Itim",cursive;font-size:64px;line-height:1;position:relative;display:inline-block}
   h1::after{content:"";position:absolute;left:-6px;right:-10px;bottom:4px;height:16px;background:var(--sun);opacity:.45;z-index:-1;transform:rotate(-1deg)}
   .sub{font-size:20px;color:var(--soft);margin-top:8px}
-  .tabs{display:flex;gap:6px}
-  .tabs button{font:inherit;font-size:19px;border:none;padding:8px 16px 12px;border-radius:10px 10px 0 0;cursor:pointer;color:var(--ink);transform:translateY(6px);transition:.2s}
-  .tabs button:nth-child(1){background:#efe5d0}.tabs button:nth-child(2){background:#f7dc9a}
-  .tabs button:nth-child(3){background:#d5e2c0}.tabs button:nth-child(4){background:#f1cfc2}
-  .tabs button.on{transform:translateY(0);box-shadow:0 -3px 8px rgba(0,0,0,.08)}
 
   /* ===== trang dán: mọi thứ đặt tự do theo toạ độ ===== */
   .board{position:relative;flex:1}
@@ -131,7 +126,6 @@
   .mobile .label{font-size:20px}
   .mobile .photo .cap{font-size:25px}
   .mobile .sub{font-size:28px}
-  .mobile .tabs button{font-size:26px;padding:10px 14px 14px;white-space:nowrap}
   .mobile .about p{font-size:30px;line-height:46px}
   .mobile footer{font-size:24px}
   .mobile .flower{width:140px;right:-24px;top:-64px}
@@ -310,12 +304,7 @@
 
 <div hidden id="parts">
     <header id="head">
-      <div class="tabs" id="tabs">
-        <button class="on" data-f="all">tất cả</button>
-        <button data-f="ve">tranh vẽ</button>
-        <button data-f="anh">ảnh</button>
-        <button data-f="viet">viết</button>
-      </div>
+      <h1>Sổ của Mai</h1>
     </header>
 
     <header class="sec-head" id="sec-head">
@@ -940,11 +929,6 @@ $("zm-x").onclick=()=>ovClose("zoom");
 addEventListener("keydown",e=>{
   if(e.key!=="Escape"||$("ask").classList.contains("open")) return;
   const t=ovTop(); if(t&&t!=="secret") ovClose(t);
-});
-
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
-  filter=b.dataset.f; applyFilter();
 });
 
 layout();
