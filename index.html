@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sổ của Mai</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -370,6 +370,7 @@
 </style>
 </head>
 <body>
+<div id="safe-b" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden"></div>
 
 <div class="stage" id="stage">
  <div class="scene" id="scene">
@@ -774,7 +775,9 @@ function layout(){
   const vv=window.visualViewport;
   // chiều cao thật sự nhìn thấy (trừ thanh địa chỉ / thanh điều hướng của điện thoại), không bị ảnh hưởng khi phóng to
   const vw=document.documentElement.clientWidth, mobile=vw<820;
-  const vh=Math.min(innerHeight,document.documentElement.clientHeight,vv?vv.height*vv.scale:innerHeight);
+  // trừ phần bị thanh điều hướng / thanh cử chỉ của điện thoại che ở đáy (safe area) và chừa thêm một chút cho chắc
+  const inset=$("safe-b")?$("safe-b").offsetHeight:0;
+  const vh=Math.min(innerHeight,document.documentElement.clientHeight,vv?vv.height*vv.scale:innerHeight)-(mobile?inset+12:0);
   document.body.classList.toggle("mobile",mobile);
   P=mobile?{l:14,r:14,t:200,b:24}:{l:285,r:285,t:70,b:60};
   const W=PAGE_W+P.l+P.r, H=PAGE_H+P.t+P.b;
