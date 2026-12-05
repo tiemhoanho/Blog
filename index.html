@@ -28,8 +28,9 @@
   /* điện thoại: không cuộn, nhưng vẫn để trình duyệt cho kéo xuống làm mới trang */
   html.fit{height:100%;overflow-x:hidden;overflow-y:auto}
   html.fit body{height:100%;overflow:hidden}
-  /* điện thoại: trên cuốn sổ chỉ cho kéo xuống (để làm mới), không cho đẩy lên kéo trang xuống cuối */
-  html.fit .stage{touch-action:pan-y pinch-zoom;touch-action:pan-down pinch-zoom}
+  /* điện thoại: trên cuốn sổ chỉ cho kéo ngón tay xuống (để làm mới), không cho đẩy lên kéo trang xuống cuối */
+  /* (pan-up = ngón tay kéo xuống, trang cuộn về phía đầu; pan-down mới là đẩy lên xem cuối trang) */
+  html.fit .stage{touch-action:pan-y pinch-zoom;touch-action:pan-up pinch-zoom}
   html.fit body{display:grid;place-items:start center} /* điện thoại: sổ sát mép trên, chỗ dư để dưới đáy (không bị thanh trình duyệt che) */
 
   /* ===== khung cảnh: thiết kế cố định, thu nhỏ theo màn hình để tỉ lệ giống nhau ===== */
@@ -803,6 +804,8 @@ function layout(){
   if(mobile&&(scrollY||scrollX)) scrollTo(0,0); // trang luôn nằm yên ở đầu
 }
 addEventListener("resize",layout);
+// điện thoại: trang không được trôi xuống (lỡ trôi thì đưa về đầu)
+addEventListener("scroll",()=>{if(document.documentElement.classList.contains("fit")&&scrollY>0) scrollTo(0,0)},{passive:true});
 window.visualViewport?.addEventListener("resize",layout);
 
 /* ---------- sang trang (không hiệu ứng) ---------- */
