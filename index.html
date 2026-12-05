@@ -199,11 +199,11 @@
   /* ===== xem ảnh phóng to ===== */
   .zoom{position:fixed;inset:0;z-index:115;display:none;background:rgba(20,12,6,.94)}
   .zoom.open{display:block}
-  .zm-area{position:absolute;inset:0;overflow:hidden;touch-action:none;display:grid;place-items:center;cursor:grab}
+  .zm-area{position:absolute;inset:0;overflow:hidden;touch-action:none;display:grid;place-items:center;cursor:grab;padding-top:64px}
   .zm-in{transform-origin:0 0;will-change:transform}
   .zm-in img{display:block;max-width:94vw;max-height:84vh;user-select:none;-webkit-user-drag:none;pointer-events:none}
   .zm-in svg{display:block;width:min(94vw,110vh);max-height:84vh;pointer-events:none}
-  .zm-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;background:#fbf6ea;padding:8px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(0,0,0,.7)}
+  .zm-bar{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px;background:#fbf6ea;padding:8px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(0,0,0,.7)}
   .zm-bar button,.dr-z{white-space:nowrap;font:inherit;font-size:20px;min-width:44px;height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #d8c9ad;background:#fff;color:var(--ink);cursor:pointer}
   .zm-bar button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   .zm-bar .zm-x{background:var(--navy);border-color:var(--navy);color:#fff}
