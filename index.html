@@ -70,6 +70,14 @@
   .mobile .newp::before{font-size:46px;right:22px;bottom:14px;color:var(--ink)}
   .mobile .newp span{font-size:34px;bottom:20px;opacity:1}
   footer .pg.add{display:none;font-size:34px}
+  .pg-tools{display:none;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .editing .pg-tools{display:flex}
+  .pg-tools button{font:inherit;font-size:19px;color:var(--soft);background:rgba(255,255,255,.55);border:1.5px dashed #cdbb9c;border-radius:999px;padding:3px 14px;cursor:pointer}
+  .pg-tools button:hover:not(:disabled){color:var(--ink);border-color:var(--ink)}
+  .pg-tools button:disabled{opacity:.35;cursor:default}
+  .pg-tools button:focus-visible{outline:2px dashed var(--soft);outline-offset:2px}
+  .mobile .pg-tools{gap:16px;margin-top:6px}
+  .mobile .pg-tools button{font-size:34px;padding:8px 24px}
   .editing footer .pg.last{display:none}
   .editing footer .pg.add{display:inline-block}
   .sheet .about{margin-top:30px}
@@ -835,6 +843,13 @@ function render(){
       if(to<0||to>=n) b.disabled=true; else b.onclick=()=>go(to); return b};
     const num=document.createElement("span"); num.textContent="trang "+(p+1)+" / "+n;
     const nx=arrow("›",p+1,"Trang sau"); ft.append(arrow("‹",p-1,"Trang trước"),num,nx); sh.append(ft);
+    // đang sửa: dời trang lên trước / ra sau, bỏ trang trống
+    const tl=mk("pg-tools"), tb=(txt,lbl,fn,off)=>{const b=document.createElement("button");b.type="button";b.textContent=txt;b.title=lbl;
+      b.setAttribute("aria-label",lbl);if(off)b.disabled=true;else b.onclick=fn;tl.append(b)};
+    tb("‹ dời lên trước","Đổi chỗ trang này với trang trước",()=>movePage(p,-1),p===0);
+    if(n>1&&!state.items.some(i=>(i.page||0)===p)) tb("bỏ trang trống","Bỏ trang trống này",()=>deletePage(p));
+    tb("dời ra sau ›","Đổi chỗ trang này với trang sau",()=>movePage(p,1),p===n-1);
+    sh.append(tl);
     if(p<n-1){const c=mk("curl"); c.title="Sang trang"; c.onclick=()=>go(p+1); sh.append(c)}
     else { // trang cuối: khi đang sửa thì mũi tên › thành +, góc giấy gấp mở trang mới
       nx.classList.add("last");
@@ -1045,6 +1060,17 @@ async function upload(blob){
     SIGNED["bimat/"+path]=data.signedUrl; return "bimat/"+path;
   }
   return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+function movePage(p,dir){ // đổi chỗ trang p với trang bên cạnh (đồ trên trang đi theo trang)
+  if(!editing) return; const q=p+dir, n=contentPages(); if(q<0||q>=n) return;
+  state.items.forEach(i=>{const g=i.page||0; if(g===p) i.page=q; else if(g===q) i.page=p});
+  state.pages=n; save(); idx=q; render(); say(`Đã dời thành trang ${q+1}`);
+}
+function deletePage(p){ // chỉ bỏ được trang không còn món nào
+  if(!editing) return; const n=contentPages();
+  if(n<2||state.items.some(i=>(i.page||0)===p)) return;
+  state.items.forEach(i=>{if((i.page||0)>p) i.page=(i.page||0)-1});
+  state.pages=n-1; save(); idx=Math.min(p,n-2); render(); say("Đã bỏ trang trống");
 }
 function addPage(){
   if(!editing) return;
