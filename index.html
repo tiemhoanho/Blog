@@ -49,6 +49,23 @@
     background:linear-gradient(135deg,transparent 50%,#e4d7bf 50%,#f6efe1 64%,#d9caae 100%);filter:drop-shadow(-3px -3px 3px rgba(0,0,0,.12));transition:.25s}
   .curl:hover{width:96px;height:96px}
   .editing .curl{display:none}
+  /* trang cuối khi đang sửa: góc giấy gấp để mở thêm trang mới, như lật sang tờ kế tiếp */
+  .newp{display:none;position:absolute;right:0;bottom:0;width:92px;height:92px;padding:0;border:0;cursor:pointer;z-index:997;border-radius:0 0 18px 0;
+    background:linear-gradient(135deg,transparent 50%,#e4d7bf 50%,#f6efe1 64%,#d9caae 100%);filter:drop-shadow(-3px -3px 3px rgba(0,0,0,.14));transition:width .25s,height .25s}
+  .newp::before{content:"+";position:absolute;right:16px;bottom:10px;font:30px/1 "Patrick Hand",cursive;color:var(--soft);transition:.25s}
+  .newp span{position:absolute;right:100%;bottom:14px;margin-right:6px;white-space:nowrap;font:22px "Patrick Hand",cursive;color:var(--soft);
+    transform:rotate(-6deg);opacity:.85;transition:.25s;pointer-events:none}
+  .newp:hover,.newp:focus-visible{width:124px;height:124px;outline:none}
+  .newp:hover::before,.newp:focus-visible::before{color:var(--ink);font-size:38px}
+  .newp:hover span,.newp:focus-visible span{opacity:1;color:var(--ink)}
+  .editing .newp{display:block;animation:peek 1.1s ease-in-out .4s 2}
+  @keyframes peek{50%{width:112px;height:112px}}
+  .mobile .newp{width:140px;height:140px}
+  .mobile .newp::before{font-size:46px;right:22px;bottom:14px;color:var(--ink)}
+  .mobile .newp span{font-size:34px;bottom:20px;opacity:1}
+  footer .pg.add{display:none;font-size:34px}
+  .editing footer .pg.last{display:none}
+  .editing footer .pg.add{display:inline-block}
   .sheet .about{margin-top:30px}
 
   /* thanh chuyển trang dưới cuốn sổ */
@@ -162,6 +179,17 @@
   .toolbar .sw{width:30px;height:30px;padding:0;border-radius:6px}
   .toolbar .sw.y{background:#fbe8a6}.toolbar .sw.g{background:#dfe9c8}.toolbar .sw.p{background:#f6d5c9}
   @media(max-width:600px){.toolbar{gap:4px;padding:8px;bottom:8px}.toolbar button,.toolbar .t{font-size:15px}.toolbar button{padding:2px 9px}.toolbar .sw{width:24px;height:24px}.toolbar .tip{font-size:13px}.toolbar .t:first-child{display:none}}
+  /* điện thoại: thanh công cụ gọn một hàng (vuốt ngang), nằm trong khoảng trống dưới tờ giấy nên không che góc trang */
+  .mobile .toolbar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;width:calc(100vw - 12px);max-width:none;
+    bottom:max(4px,env(safe-area-inset-bottom));padding:5px 6px;gap:5px;border-radius:14px}
+  .mobile .toolbar::-webkit-scrollbar{display:none}
+  .mobile .toolbar>*{flex:none}
+  .mobile .toolbar .tip{display:none}
+  .mobile .toolbar button{font-size:15px;padding:1px 10px;white-space:nowrap}
+  .mobile .toolbar .t{font-size:14px;padding:0 2px;white-space:nowrap}
+  .mobile .toolbar #sst:empty{display:none}
+  /* máy tính: chừa chỗ dưới cuốn sổ để cuộn được tới góc trang khi thanh công cụ đang hiện */
+  body.editing:not(.mobile) .stage{margin-bottom:110px}
   .toolbar .done{background:var(--navy);border-color:var(--navy);color:#fff}
   .toolbar .tip{flex-basis:100%;text-align:center;font-size:15px;color:var(--soft)}
 
@@ -447,7 +475,6 @@
   <button class="sw y" data-note="y" aria-label="Giấy nhớ vàng"></button>
   <button class="sw g" data-note="g" aria-label="Giấy nhớ xanh"></button>
   <button class="sw p" data-note="p" aria-label="Giấy nhớ hồng"></button>
-  <button data-act="page">+ trang mới</button>
   <button data-act="reset">khôi phục mẫu</button>
   <button data-act="logout">đăng xuất</button>
   <button data-act="done" class="done">xong ✓</button>
@@ -718,8 +745,15 @@ function render(){
     const ft=document.createElement("footer"), arrow=(t,to,lbl)=>{const b=document.createElement("button");b.className="pg";b.textContent=t;b.setAttribute("aria-label",lbl);
       if(to<0||to>=n) b.disabled=true; else b.onclick=()=>go(to); return b};
     const num=document.createElement("span"); num.textContent="trang "+(p+1)+" / "+n;
-    ft.append(arrow("‹",p-1,"Trang trước"),num,arrow("›",p+1,"Trang sau")); sh.append(ft);
+    const nx=arrow("›",p+1,"Trang sau"); ft.append(arrow("‹",p-1,"Trang trước"),num,nx); sh.append(ft);
     if(p<n-1){const c=mk("curl"); c.title="Sang trang"; c.onclick=()=>go(p+1); sh.append(c)}
+    else { // trang cuối: khi đang sửa thì mũi tên › thành +, góc giấy gấp mở trang mới
+      nx.classList.add("last");
+      const ad=document.createElement("button"); ad.className="pg add"; ad.textContent="+"; ad.title="Thêm trang mới";
+      ad.setAttribute("aria-label","Thêm trang mới"); ad.onclick=addPage; ft.append(ad);
+      const np=document.createElement("button"); np.className="newp"; np.title="Thêm trang mới"; np.setAttribute("aria-label","Thêm trang mới");
+      np.innerHTML="<span>trang mới</span>"; np.onclick=addPage; sh.append(np);
+    }
     sheets.push(sh);
   }
   pagesEl.replaceChildren(...sheets);
@@ -885,9 +919,10 @@ async function upload(blob){
   }
   return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
-document.querySelector('[data-act="page"]').onclick=()=>{
-  state.pages=contentPages()+1; save(); render(); setTimeout(()=>go(state.pages-1),30);
-};
+function addPage(){
+  if(!editing) return;
+  state.pages=contentPages()+1; save(); render(); setTimeout(()=>{go(state.pages-1);say("Đã thêm trang "+state.pages+" ✿")},30);
+}
 document.querySelector('[data-act="done"]').onclick=()=>setEditing(false);
 document.querySelector('[data-act="logout"]').onclick=async()=>{
   setEditing(false); await flush(); try{await sb.auth.signOut()}catch(e){} if(bookMode==="secret") await openBook("pub"); say("Đã đăng xuất");
