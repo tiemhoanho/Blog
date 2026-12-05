@@ -198,9 +198,9 @@ function makeItem(it){
     const pic=document.createElement("div");pic.className="pic";
     if(it.src){const im=new Image();im.src=srcOf(it.src);im.alt=it.caption||"";im.draggable=false;pic.append(im)}
     else pic.innerHTML=DRAW[it.art]||"";
-    d.append(pic, field("span","cap","caption",it.caption,"chú thích…"));
+    d.append(pic, field("span","cap","caption",it.caption,"Chú thích…"));
   }else{
-    d.append(field("span","label","label",it.label,"nhãn"), field("span","txt","text",it.text,"viết gì đó…"), field("small","","date",it.date,"ngày"));
+    d.append(field("span","label","label",it.label,"Nhãn"), field("span","txt","text",it.text,"Viết gì đó…"), field("small","","date",it.date,"Ngày"));
   }
   for(const [c,s] of [["h-del","×"],["h-rot","⟳"],["h-size","⤡"],["h-w","↔"],["h-h","↕"]]){const h=document.createElement("span");h.className="h "+c;h.textContent=s;d.append(h)}
   if(it.kind==="photo"&&it.type==="ve"&&it.src){const h=document.createElement("span");h.className="h h-pen";h.textContent="✎";h.title="Vẽ tiếp";d.append(h)} // tranh vẽ: mở lại bảng vẽ để vẽ tiếp
@@ -229,14 +229,14 @@ function render(){
     if(p===0&&bookMode!=="secret") sh.append(ABOUT);
     const ft=document.createElement("footer"), arrow=(t,to,lbl)=>{const b=document.createElement("button");b.className="pg";b.textContent=t;b.setAttribute("aria-label",lbl);
       if(to<0||to>=n) b.disabled=true; else b.onclick=()=>go(to); return b};
-    const num=document.createElement("span"); num.textContent="trang "+(p+1)+" / "+n;
+    const num=document.createElement("span"); num.textContent="Trang "+(p+1)+" / "+n;
     const nx=arrow("›",p+1,"Trang sau"); ft.append(arrow("‹",p-1,"Trang trước"),num,nx); sh.append(ft);
     // đang sửa: dời trang lên trước / ra sau, bỏ trang trống
     const tl=mk("pg-tools"), tb=(txt,lbl,fn,off)=>{const b=document.createElement("button");b.type="button";b.textContent=txt;b.title=lbl;
       b.setAttribute("aria-label",lbl);if(off)b.disabled=true;else b.onclick=fn;tl.append(b)};
-    tb("‹ dời lên trước","Đổi chỗ trang này với trang trước",()=>movePage(p,-1),p===0);
-    if(n>1&&!state.items.some(i=>(i.page||0)===p)) tb("bỏ trang trống","Bỏ trang trống này",()=>deletePage(p));
-    tb("dời ra sau ›","Đổi chỗ trang này với trang sau",()=>movePage(p,1),p===n-1);
+    tb("‹ Dời lên trước","Đổi chỗ trang này với trang trước",()=>movePage(p,-1),p===0);
+    if(n>1&&!state.items.some(i=>(i.page||0)===p)) tb("Bỏ trang trống","Bỏ trang trống này",()=>deletePage(p));
+    tb("Dời ra sau ›","Đổi chỗ trang này với trang sau",()=>movePage(p,1),p===n-1);
     sh.append(tl);
     if(p<n-1){const c=mk("curl"); c.title="Sang trang"; c.onclick=()=>go(p+1); sh.append(c)}
     else { // trang cuối: khi đang sửa thì mũi tên › thành +, góc giấy gấp mở trang mới
@@ -244,7 +244,7 @@ function render(){
       const ad=document.createElement("button"); ad.className="pg add"; ad.textContent="+"; ad.title="Thêm trang mới";
       ad.setAttribute("aria-label","Thêm trang mới"); ad.onclick=addPage; ft.append(ad);
       const np=document.createElement("button"); np.className="newp"; np.title="Thêm trang mới"; np.setAttribute("aria-label","Thêm trang mới");
-      np.innerHTML="<span>trang mới</span>"; np.onclick=addPage; sh.append(np);
+      np.innerHTML="<span>Trang mới</span>"; np.onclick=addPage; sh.append(np);
     }
     sheets.push(sh);
   }
@@ -480,9 +480,9 @@ function bkMenu(){
   $("bk-q").textContent=bookMode==="secret"?"Đang sửa · sổ bí mật":"Đang sửa";
   $("bk-body").innerHTML=`<div class="bk-list">
     <button data-k="done" class="yes">Xong ✓</button>
-    <button data-k="down">⤓ Tải bản sao lưu về máy<small>một file chứa cả chữ lẫn ảnh</small></button>
+    <button data-k="down">⤓ Tải bản sao lưu về máy<small>Một file chứa cả chữ lẫn ảnh</small></button>
     <button data-k="file">⤒ Mở bản sao lưu từ máy</button>
-    <button data-k="hist">↺ Quay lại bản cũ<small>máy chủ tự cất bản cũ mỗi lần sửa</small></button></div>`;
+    <button data-k="hist">↺ Quay lại bản cũ<small>Máy chủ tự cất bản cũ mỗi lần sửa</small></button></div>`;
 }
 function openBk(){if(BK.classList.contains("open"))return; bkMenu(); BK.classList.add("open"); ovOpen("bk",()=>BK.classList.remove("open"))}
 const closeBk=()=>ovClose("bk");
@@ -546,7 +546,7 @@ async function showHistory(){
   $("bk-q").textContent="Quay lại bản cũ";
   $("bk-body").innerHTML='<p class="bk-note">đang tải…</p>';
   let res; try{res=await sb.from("sotay_lichsu").select("stt,saved_at,data").eq("sotay_id",rowId()).order("stt",{ascending:false}).limit(40)}catch(x){res={error:x}}
-  const back='<button data-k="menu">‹ quay lại</button>';
+  const back='<button data-k="menu">‹ Quay lại</button>';
   if(res.error){$("bk-body").innerHTML=`<p class="bk-note">Máy chủ chưa bật lịch sử. Mở Supabase → SQL Editor, dán file <b>supabase/lich-su.sql</b> rồi bấm Run.</p><div class="bk-list">${back}</div>`;return}
   histCache=res.data||[];
   if(!histCache.length){$("bk-body").innerHTML=`<p class="bk-note">Chưa có bản cũ nào. Từ giờ mỗi lần sửa, máy chủ sẽ tự cất bản trước đó (cách nhau ít nhất 10 phút).</p><div class="bk-list">${back}</div>`;return}
@@ -590,7 +590,7 @@ async function openBook(which,fromHistory){
     }else if(pubState) state=pubState;
     bookMode=which; document.body.classList.toggle("secret",which==="secret");
     idx=0; select(null); render(); scrollTo(0,0);
-    say(which==="secret"?"Sổ bí mật — chỉ chủ shop xem được":"Đã về sổ chính");
+    say(which==="secret"?"Sổ bí mật":"Đã về sổ chính");
   }finally{opening=false}
 }
 // đã đăng nhập (chủ sổ) thì bấm máy ảnh là mở / đóng sổ bí mật, không cần vào chế độ chỉnh sửa
