@@ -924,7 +924,7 @@ const Z=$("zoom"), zmIn=$("zm-in"), zm=makeZoom($("zm-area"),zmIn,{max:8,doubleT
 // trong khung xem bài: đưa chuột lên ảnh và cuộn để phóng to dần ngay tại chỗ, kéo để xem chỗ khác
 let rcZoom=null;
 function bindCoverZoom(){
-  rcZoom=makeZoom($("rc-view"),$("rc-in"),{max:6,scrollAtMin:true,oneFingerPan:()=>true,
+  rcZoom=makeZoom($("rc-view"),$("rc-in"),{max:6,oneFingerPan:()=>true,
     onChange:k=>$("rc").classList.toggle("zoomed",k>1.001)});
   const im=$("rc-in").querySelector("img"); if(im&&!im.complete) im.onload=()=>rcZoom.reset();
 }
