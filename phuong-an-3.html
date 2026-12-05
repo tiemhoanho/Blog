@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>đèn vàng — phương án 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Be+Vietnam+Pro:wght@300;400;500&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+  :root{--bg:#1b1612;--bg2:#241d18;--cream:#efe4cf;--soft:#a8987f;--sun:#e7b33f;--line:#3a3029}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--cream);font-family:"Be Vietnam Pro",sans-serif;font-weight:300;line-height:1.75}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.13;mix-blend-mode:screen;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E")}
+  a{color:inherit}
+  .serif{font-family:"Playfair Display",serif}
+
+  /* top bar */
+  .bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+    padding:18px 36px;background:linear-gradient(var(--bg),transparent)}
+  .brand{font-family:"Playfair Display",serif;font-style:italic;font-size:24px}
+  .brand b{color:var(--sun);font-weight:500}
+  .bar nav a{margin-left:26px;text-decoration:none;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);transition:.2s}
+  .bar nav a:hover{color:var(--cream)}
+
+  /* hero */
+  .hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .hero .img{height:100vh;position:relative;overflow:hidden}
+  .hero .img img{width:100%;height:100%;object-fit:cover;object-position:45% 45%;filter:sepia(.1) brightness(.92)}
+  .hero .img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,var(--bg))}
+  .hero .txt{padding:0 8vw 0 5vw}
+  .no{font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--sun)}
+  .hero h1{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(38px,5vw,68px);line-height:1.08;margin:18px 0 24px}
+  .hero h1 em{color:var(--sun)}
+  .hero p{color:var(--soft);font-size:17px;max-width:460px}
+  .btn{display:inline-flex;gap:10px;align-items:center;margin-top:30px;padding:12px 26px;border:1px solid var(--cream);border-radius:999px;
+    background:none;color:var(--cream);font:inherit;font-size:14px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.25s}
+  .btn:hover{background:var(--cream);color:var(--bg)}
+
+  /* sections */
+  section.block{max-width:1180px;margin:0 auto;padding:120px 36px 40px}
+  .head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:50px}
+  .head h2{font-family:"Playfair Display",serif;font-weight:500;font-size:44px}
+  .head h2 em{color:var(--sun)}
+  .head span{color:var(--soft);font-size:14px;letter-spacing:.15em;text-transform:uppercase}
+
+  /* gallery: tranh vẽ */
+  .gallery{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:22px}
+  .work{cursor:pointer}
+  .work .frame{overflow:hidden;background:var(--bg2)}
+  .work svg,.work img{display:block;width:100%;height:auto;transition:transform .6s}
+  .work:hover svg,.work:hover img{transform:scale(1.05)}
+  .work .cap{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--soft)}
+  .work .cap b{color:var(--cream);font-family:"Playfair Display",serif;font-weight:500;font-size:19px}
+  .work:nth-child(2){margin-top:80px}
+
+  /* film strip: ảnh */
+  .strip{display:flex;gap:6px;overflow-x:auto;padding:22px 6px;background:#0e0b09;scroll-snap-type:x mandatory;
+    -webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  .strip::-webkit-scrollbar{height:6px}.strip::-webkit-scrollbar-thumb{background:var(--line)}
+  .frame-f{flex:0 0 340px;scroll-snap-align:center;position:relative;cursor:pointer;padding:16px 0;
+    background:radial-gradient(circle,#1b1612 4px,transparent 4.5px) 0 2px/22px 12px repeat-x,radial-gradient(circle,#1b1612 4px,transparent 4.5px) 0 calc(100% - 2px)/22px 12px repeat-x}
+  .frame-f img,.frame-f svg{display:block;width:100%;height:240px;object-fit:cover}
+  .frame-f .n{position:absolute;bottom:-2px;left:8px;font-size:11px;color:var(--sun);letter-spacing:.2em}
+
+  /* writing */
+  .writing{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .entry{padding:34px 34px 34px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:.3s}
+  .entry:nth-child(even){padding:34px 0 34px 34px;border-left:1px solid var(--line)}
+  .entry:hover h3{color:var(--sun)}
+  .entry .d{font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--soft)}
+  .entry h3{font-family:"Playfair Display",serif;font-weight:500;font-size:28px;line-height:1.25;margin:10px 0;transition:.3s}
+  .entry p{color:var(--soft)}
+  .quote{grid-column:1/-1;padding:70px 0;text-align:center;border-bottom:1px solid var(--line)}
+  .quote p{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(26px,3vw,38px);line-height:1.4;color:var(--cream);max-width:820px;margin:0 auto}
+
+  footer{text-align:center;padding:100px 20px 60px;color:var(--soft)}
+  footer .big{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(40px,7vw,90px);color:var(--cream);line-height:1}
+  footer .big b{color:var(--sun);font-weight:500}
+
+  /* reader */
+  .reader{position:fixed;inset:0;background:var(--bg);z-index:60;overflow-y:auto;display:none}
+  .reader.open{display:block;animation:f .4s}
+  @keyframes f{from{opacity:0}}
+  .reader .cover{max-height:70vh;overflow:hidden}
+  .reader .cover img,.reader .cover svg{display:block;width:100%;height:auto}
+  .reader article{max-width:680px;margin:0 auto;padding:60px 24px 100px}
+  .reader h1{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(32px,4vw,50px);line-height:1.15;margin:14px 0 30px}
+  .reader article p{font-size:19px;color:#d9ccb4;margin-bottom:22px}
+  .close{position:fixed;top:20px;right:24px;z-index:61;width:46px;height:46px;border-radius:50%;border:1px solid var(--cream);background:var(--bg);color:var(--cream);font-size:22px;cursor:pointer}
+
+  @media(max-width:820px){
+    .bar{padding:14px 20px}.bar nav{display:none}
+    .hero{grid-template-columns:1fr}.hero .img{height:62vh}.hero .img::after{background:linear-gradient(transparent 55%,var(--bg))}
+    .hero .txt{padding:10px 24px 40px}
+    section.block{padding:80px 20px 20px}
+    .gallery,.writing{grid-template-columns:1fr}.work:nth-child(2){margin-top:0}
+    .entry,.entry:nth-child(even){padding:28px 0;border-left:none}
+    .frame-f{flex-basis:260px}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand">đèn <b>vàng</b></div>
+  <nav><a href="#ve">Tranh vẽ</a><a href="#anh">Ảnh</a><a href="#viet">Viết</a></nav>
+</div>
+
+<section class="hero">
+  <div class="img"><img src="images/hoa-len.png" alt="Hoa hướng dương móc len trên đàn guitar"></div>
+  <div class="txt">
+    <div class="no">Số 12 · Tháng 12, 2026</div>
+    <h1>Hướng dương <em>cho cây đàn</em> không ai chơi</h1>
+    <p>Đèn vàng hắt bóng lên tường, bông hoa móc len cài trên đầu đàn — và một góc phòng bỗng thấy ấm hẳn.</p>
+    <button class="btn" data-open="p1">Đọc bài →</button>
+  </div>
+</section>
+
+<section class="block" id="ve">
+  <div class="head"><h2>Tranh <em>em vẽ</em></h2><span>03 tác phẩm</span></div>
+  <div class="gallery">
+    <div class="work" data-open="p2">
+      <div class="frame"><svg viewBox="0 0 300 360"><rect width="300" height="360" fill="#efe2c4"/><circle cx="215" cy="90" r="34" fill="#f2c45a" opacity=".85"/><path d="M0 270Q80 230 150 260T300 245V360H0Z" fill="#a9b98a"/><path d="M0 300Q90 275 170 297T300 290V360H0Z" fill="#7f9a5a"/><path d="M95 300Q92 230 100 180" stroke="#3b2f24" stroke-width="2.5" fill="none"/><g transform="translate(100 170)" fill="#e3a82b" stroke="#3b2f24" stroke-width="1.5"><ellipse rx="9" ry="20" transform="translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(45) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(90) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(135) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(180) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(225) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(270) translate(0 -24)"/><ellipse rx="9" ry="20" transform="rotate(315) translate(0 -24)"/><circle r="16" fill="#6b4a2a"/></g></svg></div>
+      <div class="cap"><b>Đồi hướng dương</b><span>màu nước</span></div>
+    </div>
+    <div class="work" data-open="p4">
+      <div class="frame"><svg viewBox="0 0 300 300"><rect width="300" height="300" fill="#e9dcc0"/><rect x="40" y="50" width="110" height="140" rx="4" fill="#cfdbe6" stroke="#3b2f24" stroke-width="2"/><path d="M95 50V190M40 120H150" stroke="#3b2f24" stroke-width="2"/><circle cx="120" cy="78" r="12" fill="#fff6d6"/><rect x="20" y="190" width="260" height="14" fill="#a6714b"/><g stroke="#3b2f24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 30)"><path d="M190 160Q180 120 200 105L196 84 212 98Q222 94 232 98L246 84 244 106Q262 122 252 160Z" fill="#e7b075"/><path d="M252 150Q285 150 278 125M210 118q4 3 8 0M228 118q4 3 8 0M220 126l2 2 2-2" fill="none"/></g></svg></div>
+      <div class="cap"><b>Mèo nhà bên</b><span>bút chì màu</span></div>
+    </div>
+    <div class="work" data-open="p7">
+      <div class="frame"><svg viewBox="0 0 300 380"><rect width="300" height="380" fill="#2d3a4a"/><circle cx="190" cy="110" r="46" fill="#f3e2b0"/><circle cx="208" cy="98" r="44" fill="#2d3a4a"/><g fill="#f3e2b0"><circle cx="60" cy="60" r="2"/><circle cx="110" cy="150" r="1.6"/><circle cx="250" cy="200" r="2"/><circle cx="80" cy="230" r="1.4"/><circle cx="260" cy="40" r="1.5"/></g><path d="M0 300Q150 260 300 310V380H0Z" fill="#1d2632"/></svg></div>
+      <div class="cap"><b>Trăng khuyết</b><span>gouache</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="anh">
+  <div class="head"><h2>Ảnh <em>em thích</em></h2><span>kéo ngang →</span></div>
+</section>
+<div class="strip">
+  <div class="frame-f" data-open="p1"><img src="images/hoa-len.png" alt=""><span class="n">01A</span></div>
+  <div class="frame-f" data-open="p5"><svg viewBox="0 0 340 240" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c98b"/><stop offset="1" stop-color="#e98e6a"/></linearGradient></defs><rect width="340" height="240" fill="url(#s)"/><circle cx="170" cy="160" r="40" fill="#fde3a7"/><path d="M0 165H340V240H0Z" fill="#6f7f8f"/></svg><span class="n">02A</span></div>
+  <div class="frame-f" data-open="p1"><img src="images/hoa-len.png" alt="" style="object-position:80% 30%"><span class="n">03A</span></div>
+  <div class="frame-f" data-open="p5"><svg viewBox="0 0 340 240" preserveAspectRatio="xMidYMid slice"><rect width="340" height="240" fill="#c9d3c0"/><path d="M0 240V150Q60 120 110 150T220 140T340 150V240Z" fill="#7f9a5a"/><path d="M170 40V160" stroke="#5b4636" stroke-width="6"/><circle cx="170" cy="40" r="26" fill="#93ad6b"/></svg><span class="n">04A</span></div>
+  <div class="frame-f" data-open="p1"><img src="images/hoa-len.png" alt="" style="object-position:40% 70%"><span class="n">05A</span></div>
+</div>
+
+<section class="block" id="viet">
+  <div class="head"><h2>Em <em>viết</em></h2><span>nhật ký</span></div>
+  <div class="writing">
+    <div class="entry" data-open="p6"><div class="d">10 · 11 · 2026</div><h3>Những điều nhỏ làm em vui tháng này</h3><p>Mùi len mới, tiếng mưa đêm, một bài hát cũ bất chợt phát ra…</p></div>
+    <div class="entry" data-open="p1"><div class="d">02 · 12 · 2026</div><h3>Ba buổi tối cho một bông hướng dương</h3><p>Cánh hoa phải móc lại hai lần vì len vàng bị lệch màu…</p></div>
+    <div class="quote" data-open="p3" style="cursor:pointer"><p>“Có những ngày chẳng làm được gì to tát, chỉ cần pha một cốc trà và ngồi nhìn nắng là đủ rồi.”</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="big">cảm ơn <b>đã ghé</b></div>
+  <p style="margin-top:20px">Em vẽ, em móc len, em chụp ảnh — và viết một chút ở đây.</p>
+</footer>
+
+<div class="reader" id="reader">
+  <button class="close" aria-label="Đóng">×</button>
+  <div class="cover" id="rc"></div>
+  <article><div class="no" id="rd"></div><h1 id="rt"></h1><div id="rb"></div></article>
+</div>
+
+<script>
+const posts={
+ p1:{t:"Hướng dương cho cây đàn không ai chơi",d:"02 · 12 · 2026",img:'<img src="images/hoa-len.png" alt="">',
+   b:["Cây đàn dựng ở góc phòng lâu lắm rồi, dây đã chùng, phím đã bám bụi. Tối nay đèn vàng hắt bóng lên tường, em cài lên đó bông hướng dương với mấy nhánh lá móc len hôm trước.","Bông hướng dương mất gần ba buổi tối mới xong — cánh hoa phải móc lại hai lần vì len vàng bị lệch màu.","Điều em thích nhất lại là cái bóng in trên tường. Nó to hơn, mềm hơn, như một khu vườn nhỏ mọc ra từ cây đàn."]},
+ p2:{t:"Đồi hướng dương lúc chiều",d:"28 · 11 · 2026",b:["Màu nước, vẽ trong lúc đợi mưa tạnh. Ban đầu chỉ định vẽ một bông, rồi muốn có cả một ngọn đồi."]},
+ p3:{t:"Một cốc trà và chút nắng",d:"25 · 11 · 2026",b:["Có những ngày chẳng làm được gì to tát, chỉ cần pha một cốc trà và ngồi nhìn nắng là đủ rồi.","Em đang tập không tự trách mình vì những ngày như vậy."]},
+ p4:{t:"Mèo nhà bên ngủ trên bậu cửa",d:"20 · 11 · 2026",b:["Ngày thứ tư của thử thách vẽ mỗi ngày. Bút chì màu trên giấy kraft."]},
+ p5:{t:"Hoàng hôn ở biển",d:"14 · 11 · 2026",b:["Cuộn film đầu tiên em tự rửa. Hơn nửa cuộn cháy sáng, nhưng tấm này thì giữ lại được."]},
+ p6:{t:"Những điều nhỏ làm em vui tháng này",d:"10 · 11 · 2026",b:["Mùi len mới mở túi. Tiếng mưa đêm gõ lên mái tôn. Một bài hát cũ bất chợt phát ra từ quán cà phê ven đường.","Bông hoa móc len đầu tiên không bị lệch cánh. Cây đàn cũ, giờ có hoa."]},
+ p7:{t:"Trăng khuyết",d:"05 · 11 · 2026",b:["Vẽ bằng gouache lúc hai giờ sáng vì không ngủ được."]}
+};
+const R=document.getElementById('reader');
+document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>{
+  const p=posts[el.dataset.open],art=el.querySelector('img,svg');
+  const cover=p.img||(art?art.outerHTML:'');
+  rc.innerHTML=cover;rc.style.display=cover?'':'none';
+  rt.textContent=p.t;rd.textContent=p.d;rb.innerHTML=p.b.map(x=>`<p>${x}</p>`).join('');
+  R.classList.add('open');R.scrollTop=0;document.body.style.overflow='hidden';
+});
+const close=()=>{R.classList.remove('open');document.body.style.overflow=''};
+R.querySelector('.close').onclick=close;
+document.onkeydown=e=>{if(e.key==='Escape')close()};
+</script>
+</body>
+</html>

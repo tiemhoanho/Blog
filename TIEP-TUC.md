@@ -1,0 +1,40 @@
+# Prompt để tiếp tục làm blog
+
+Dán đoạn dưới đây vào Claude (mở trong thư mục chứa các file này) để làm tiếp:
+
+---
+
+Mình đang làm demo một trang blog cá nhân cho một bạn nữ. Bạn ấy muốn: **kiểu blog, đăng tranh bạn ấy vẽ, đăng ảnh bạn ấy thích, và viết bài trên đó**. Phong cách lấy cảm hứng từ tấm ảnh `images/hoa-len.png` (hoa hướng dương + hoa trắng móc len cài trên đầu đàn guitar, đèn vàng, bóng đổ trên tường, ảnh nhiễu hạt như film).
+
+Các file trong thư mục:
+- `index.html` — phương án 1: nền kem sáng, polaroid bài nổi bật, lưới bài kiểu Pinterest, nút lọc (tất cả / tranh em vẽ / ảnh em thích / em viết).
+- `phuong-an-2.html` — **PHƯƠNG ÁN ĐÃ CHỌN**: cuốn sổ tay gáy lò xo, giấy kẻ dòng, đặt trên mặt bàn gỗ có ánh đèn vàng; tranh/ảnh dán kiểu polaroid có băng dính washi; bài viết là giấy note màu; tab giấy màu ở mép sổ để lọc; bấm bài mở trang đọc.
+- `phuong-an-3.html` — phương án 3: tạp chí nền tối "đèn vàng", ảnh phim kéo ngang.
+- `images/hoa-len.png` — ảnh thật duy nhất; các tranh/ảnh khác đang là SVG vẽ tạm, nội dung bài viết là văn mẫu.
+
+Trạng thái hiện tại của **phương án 2** (cập nhật 05.12.2026, lần 3):
+- **Tờ giấy cố định 1000 × 1800** (`PAGE_W`, `PAGE_H`). Trang 1 giữ nguyên nội dung như cũ (tiêu đề, nút lọc, 7 món dán, phần "xin chào", "— hết trang —"). Lật trang sẽ ra một tờ giấy khác **cùng kích thước** (mặc định trang 2 để trống cho bạn ấy dán thêm). Mỗi món có thuộc tính `page`. KHÔNG chia nội dung cũ ra nhiều trang.
+- **Điện thoại:** cả tờ giấy vừa khít màn hình, không cuộn (`html.fit`, overflow hidden). **Máy tính:** vừa chiều rộng, cuộn dọc bình thường.
+- **Sang trang KHÔNG có hiệu ứng lật** (người dùng đã yêu cầu bỏ): vuốt trái/phải là đổi trang ngay (hàm `go()`). Ngoài ra có nút "‹ trang trước / trang sau ›" dưới sổ, góc giấy gấp ở góc dưới phải, phím ← →.
+- Trong chế độ chỉnh sửa có thêm nút "+ trang mới". Dữ liệu lưu ở khoá localStorage `sotay-cua-em-v3` dạng `{pages, items}`.
+- Điện thoại: bỏ polaroid chữ ký, chữ trên giấy to hơn; dải bàn phía trên thấp lại để tờ giấy nằm cao hơn; chiều cao lấy theo phần màn hình nhìn thấy thật (`visualViewport`).
+- Ảnh hoa len được nhúng thẳng vào file (biến `HOA`, JPEG 900px) nên mở riêng file HTML trên điện thoại vẫn thấy ảnh.
+- **Tỉ lệ cố định:** cả cảnh (sổ rộng 1000px thiết kế + mặt bàn hai bên) được thu nhỏ theo màn hình bằng `transform: scale` (hàm `layout()`), nên điện thoại thấy trang giấy giống hệt máy tính, chỉ nhỏ hơn.
+- **Đồ vật trên bàn** (`.props` trong `.book`):
+  - Máy tính: trái = máy ảnh film + polaroid ký tên (ảnh hoa len + chữ ký "Oomaichua", đổi ở biến `CHU_KY`); phải = bút chì + cục tẩy; hoa len trắng ở góc trên phải của sổ.
+  - Điện thoại (class `body.mobile`): dải bàn phía trên sổ — máy ảnh bên trái, bút chì + tẩy bên phải; không có polaroid ký tên.
+- **Bấm bút chì = chế độ chỉnh sửa:** thêm tranh vẽ / ảnh (chọn file, tự thu nhỏ), thêm giấy nhớ vàng/xanh/hồng, kéo để đặt tự do, nút ⟳ xoay, ⤡ đổi cỡ, × xoá, bấm lần nữa vào chữ để sửa chữ; "khôi phục mẫu" về trang ban đầu; "xong ✓" để thoát.
+- Các món trên trang là `state.items` (toạ độ page, x, y, w, rot, z), mẫu ban đầu ở `DEFAULT_STATE`; thay đổi **chỉ lưu trong localStorage của trình duyệt đang dùng** (khoá `sotay-cua-em-v3`) — chưa có máy chủ, người khác mở link sẽ không thấy.
+- Đã bỏ: tách trà, kẹp giấy, hộp phim, thanh chọn bố cục A/B/C.
+- **Bản web (05.12.2026):** `web/index.html` là bản sao của `phuong-an-2.html` để đưa lên mạng: tiêu đề "sổ tay của em", và hộp hỏi/thông báo nằm ngay trong trang thay cho `confirm`/`alert` (trang trên web chặn hai hộp thoại này). Đã đăng tại https://claude.ai/artifact/4dcUqWkHnA525qwvH6B1Xo, hiện chỉ chủ tài khoản xem được, muốn gửi người khác thì bấm Share trên trang đó. Sửa `phuong-an-2.html` xong thì nhớ chép thay đổi sang `web/index.html` rồi đăng lại.
+
+Việc có thể làm tiếp:
+1. Thay tranh/ảnh tạm bằng tranh vẽ và ảnh thật của bạn ấy (sẽ gửi file).
+2. Đổi tên chữ ký, tên blog, phần giới thiệu, nội dung bài.
+3. Lưu chỉnh sửa lên máy chủ (để mọi người xem được bản bạn ấy dán), thêm mật khẩu cho chế độ chỉnh sửa, rồi đưa lên mạng để gửi link.
+
+Yêu cầu tiếp theo của mình là: …
+
+---
+
+Ghi chú: mở `phuong-an-2.html` bằng trình duyệt để xem (cần mạng để tải font chữ).
