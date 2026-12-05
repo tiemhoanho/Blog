@@ -60,7 +60,7 @@
   .rings{position:absolute;z-index:60;left:14px;top:40px;bottom:40px;display:flex;flex-direction:column;justify-content:space-around}
   .rings i{display:block;width:34px;height:14px;border-radius:8px;border:3px solid #9b8b74;background:#c9a77f}
 
-  header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:40px}
+  header{display:flex;justify-content:flex-end;align-items:flex-end;gap:16px;margin-bottom:40px}
   h1{font-family:"Itim",cursive;font-size:64px;line-height:1;position:relative;display:inline-block}
   h1::after{content:"";position:absolute;left:-6px;right:-10px;bottom:4px;height:16px;background:var(--sun);opacity:.45;z-index:-1;transform:rotate(-1deg)}
   .sub{font-size:20px;color:var(--soft);margin-top:8px}
@@ -99,8 +99,8 @@
   .prop{position:absolute;pointer-events:auto;filter:drop-shadow(5px 9px 6px rgba(35,20,8,.45));transition:transform .4s;transform:var(--r)}
   .prop svg{display:block;width:100%;height:auto}
   .props .prop:hover{transform:var(--r) translateY(-6px)}
-  .camera{width:230px;left:-268px;top:110px;--r:rotate(-9deg)}
-  .sign{width:215px;left:-250px;top:470px;--r:rotate(-5deg);background:#fff;padding:10px 10px 6px}
+  .camera{width:230px;left:-268px;top:520px;--r:rotate(-9deg)}
+  .sign{width:215px;left:-250px;top:100px;--r:rotate(-5deg);background:#fff;padding:10px 10px 6px}
   .sign img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
   .sign .name{display:block;text-align:center;font-family:"Great Vibes",cursive;font-size:42px;line-height:1.2;color:var(--navy);word-break:break-word}
   .sign svg{width:80%;margin:-6px auto 4px}
@@ -244,10 +244,6 @@
 
 <div hidden id="parts">
     <header id="head">
-      <div>
-        <h1>sổ tay của em</h1>
-        <div class="sub">nơi em dán tranh, dán ảnh và viết nguệch ngoạc ✎</div>
-      </div>
       <div class="tabs" id="tabs">
         <button class="on" data-f="all">tất cả</button>
         <button data-f="ve">tranh vẽ</button>
