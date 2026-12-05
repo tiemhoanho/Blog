@@ -45,3 +45,7 @@ end $$;
 drop trigger if exists ghi_lich_su on public.sotay;
 create trigger ghi_lich_su before update on public.sotay
   for each row execute function public.ghi_lich_su();
+
+-- hàm cắt bớt chỉ để trigger dùng: không cho khách hay tài khoản đăng nhập gọi thẳng qua web
+revoke execute on function public.cat_lich_su(int) from public, anon, authenticated;
+revoke execute on function public.ghi_lich_su() from public, anon, authenticated;
