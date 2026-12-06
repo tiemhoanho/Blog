@@ -164,5 +164,5 @@ Vào https://supabase.com/dashboard → chọn project của sổ.
 ## Việc định kỳ
 
 - **Mỗi tháng:** tải bản sao lưu cả hai cuốn về máy.
-- **Mỗi tuần:** vào sổ ít nhất một lần để Supabase không tạm dừng.
+- **Mỗi tháng:** vào cron-job.org xem lệnh "Giu so cua Mai" còn chạy (biểu tượng xanh). Lệnh này tự đọc sổ 2 ngày một lần để Supabase không tạm dừng.
 - **Vài tháng một lần:** xem Usage trên Supabase.
