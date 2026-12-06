@@ -1,4 +1,6 @@
 /* Sổ của Mai — giao diện */
+  /* không cho phóng cả trang bằng hai ngón / chạm đúp, kể cả trình duyệt bỏ qua user-scalable=no (Opera); ảnh và bảng vẽ tự đặt riêng */
+  *{touch-action:pan-x pan-y}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* Chrome Android: không tự phóng to chữ trong khối rộng */
   :root{--paper:#fbf6ea;--ink:#3a2c20;--soft:#7d6a55;--sun:#e8b23a;--navy:#2f3b5a}
   *{box-sizing:border-box;margin:0;padding:0}

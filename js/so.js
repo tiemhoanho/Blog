@@ -284,6 +284,9 @@ addEventListener("resize",layout);
 // điện thoại: trang không được trôi xuống (lỡ trôi thì đưa về đầu)
 addEventListener("scroll",()=>{if(document.documentElement.classList.contains("fit")&&scrollY>0&&!zoomed()) scrollTo(0,0)},{passive:true});
 window.visualViewport?.addEventListener("resize",layout);
+// lớp chặn thứ hai cho trình duyệt không nghe viewport / touch-action: hai ngón ngoài ảnh và bảng vẽ thì không cho phóng trang
+document.addEventListener("touchmove",e=>{if(e.touches.length>1&&!e.target.closest(".rc-view,.zm-area,.dr-area,.dr-cv")) e.preventDefault()},{passive:false});
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest(".rc-view,.zm-area,.dr-area")) e.preventDefault()},{passive:false})); // Safari iPhone
 // đánh dấu "đang phóng to" để mở khoá kéo tự do (mặc định chỉ cho kéo xuống để làm mới trang)
 {const mark=()=>{const z=zoomed(),h=document.documentElement; if(h.classList.contains("vzoom")!==z){h.classList.toggle("vzoom",z); if(!z) layout()}};
  window.visualViewport?.addEventListener("resize",mark); window.visualViewport?.addEventListener("scroll",mark); addEventListener("touchend",()=>setTimeout(mark,350),{passive:true})}
