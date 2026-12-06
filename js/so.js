@@ -255,9 +255,11 @@ function render(){
 function setEditable(){pagesEl.querySelectorAll(".board [data-f]").forEach(e=>e.contentEditable=editing?"true":"false")}
 
 /* ---------- tỉ lệ: cả cảnh luôn vừa khít màn hình (không cuộn) ---------- */
-let P;
+let P, lastLay="";
+const zoomed=()=>!!(window.visualViewport&&window.visualViewport.scale>1.01); // người xem đang chụm hai ngón phóng to
 function layout(){
   const vv=window.visualViewport;
+  if(zoomed()&&lastLay) return; // đang phóng to: giữ nguyên bố cục, không tính lại / vẽ lại cả cuốn sổ mỗi khung hình
   // chiều cao thật sự nhìn thấy (trừ thanh địa chỉ / thanh điều hướng của điện thoại), không bị ảnh hưởng khi phóng to
   const vw=document.documentElement.clientWidth, mobile=vw<820;
   // trừ phần bị thanh điều hướng / thanh cử chỉ của điện thoại che ở đáy (safe area) và chừa thêm một chút cho chắc
@@ -268,6 +270,9 @@ function layout(){
   const W=PAGE_W+P.l+P.r, H=PAGE_H+P.t+P.b;
   // điện thoại: vừa cả chiều rộng lẫn chiều cao (không cuộn); máy tính: vừa chiều rộng, cuộn dọc như cũ
   S=mobile?Math.min(1,vw/W,(vh-6)/H):Math.min(1,vw/W);
+  const key=[mobile,vw,W,H,S.toFixed(4)].join("|");
+  if(key===lastLay){ if(mobile&&(scrollY||scrollX)) scrollTo(0,0); return } // không đổi gì: khỏi ghi lại kiểu, tránh vẽ lại
+  lastLay=key;
   document.documentElement.classList.toggle("fit",mobile);
   book.style.left=P.l+"px"; book.style.top=P.t+"px";
   scene.style.width=W+"px"; scene.style.height=H+"px";
@@ -277,7 +282,7 @@ function layout(){
 }
 addEventListener("resize",layout);
 // điện thoại: trang không được trôi xuống (lỡ trôi thì đưa về đầu)
-addEventListener("scroll",()=>{if(document.documentElement.classList.contains("fit")&&scrollY>0) scrollTo(0,0)},{passive:true});
+addEventListener("scroll",()=>{if(document.documentElement.classList.contains("fit")&&scrollY>0&&!zoomed()) scrollTo(0,0)},{passive:true});
 window.visualViewport?.addEventListener("resize",layout);
 
 /* ---------- sang trang (không hiệu ứng) ---------- */
