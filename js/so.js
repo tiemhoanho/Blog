@@ -131,10 +131,12 @@ function ask(msg){return new Promise(res=>{const a=$("ask");$("ask-q").textConte
 // mỗi lớp mở ra (xem bài, ảnh, bảng vẽ, đăng nhập, sổ bí mật) thêm một bước vào lịch sử,
 // nên vuốt / bấm "quay lại" trên điện thoại chỉ đóng lớp đó chứ không thoát trang
 const OV=[];
-function ovOpen(tag,close){OV.push({tag,close});try{history.pushState({ov:OV.length},"")}catch(e){}}
+// đang mở lớp nổi (xem bài, xem ảnh, bảng vẽ, hộp hỏi…): khoá trang web phía sau, kéo trong lớp nổi không kéo theo trang
+const ovMark=()=>document.documentElement.classList.toggle("ov",OV.length>0);
+function ovOpen(tag,close){OV.push({tag,close});ovMark();try{history.pushState({ov:OV.length},"")}catch(e){}}
 function ovClose(tag){if(OV.length&&(!tag||OV[OV.length-1].tag===tag)) history.back()}
 const ovTop=()=>OV.length?OV[OV.length-1].tag:null;
-addEventListener("popstate",()=>{const o=OV.pop(); if(o) o.close()});
+addEventListener("popstate",()=>{const o=OV.pop(); if(o) o.close(); ovMark()});
 // phóng to / thu nhỏ / kéo: hai ngón tay, con lăn chuột, nút + −
 function makeZoom(area,el,opt={}){
   const max=opt.max||6, z={k:1,x:0,y:0}, pts=new Map(); let pinch=null, pan=null, tap=0, moved=false;

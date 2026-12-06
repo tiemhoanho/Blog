@@ -22,6 +22,8 @@
   /* điện thoại: không cuộn, nhưng vẫn để trình duyệt cho kéo xuống làm mới trang */
   html.fit{height:100%;overflow-x:hidden;overflow-y:auto}
   html.fit body{height:100%;overflow:hidden}
+  html.ov,html.fit.ov{overflow:hidden;overscroll-behavior:none} /* lớp nổi đang mở: trang phía sau đứng yên, không kéo làm mới */
+  .reader,.pg-sc,.zoom,.ask,.draw{overscroll-behavior:contain}
   /* điện thoại: trên cuốn sổ chỉ cho kéo ngón tay xuống (để làm mới), không cho đẩy lên kéo trang xuống cuối */
   /* (pan-up = ngón tay kéo xuống, trang cuộn về phía đầu; pan-down mới là đẩy lên xem cuối trang) */
   html.fit .stage{touch-action:pan-y;touch-action:pan-up} /* không phóng cả trang (như Facebook): chỉ ảnh mới phóng to được */
