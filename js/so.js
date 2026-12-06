@@ -737,10 +737,15 @@ async function openDraw(target){
     }
   }
   $("dr-paste").querySelector("span").textContent=drTarget?"Lưu vào tranh":"Dán vào sổ";
-  select(null); DR.classList.add("open"); ovOpen("draw",()=>{DR.classList.remove("open");cur=null;pend=null;$("dr-sheet").classList.remove("open")});
+  lockZoom(true); // trang đang chụm phóng to thì đưa về mặc định: bảng vẽ luôn mở ở cỡ chuẩn (bảng vẽ có phóng to riêng)
+  select(null); DR.classList.add("open"); ovOpen("draw",()=>{DR.classList.remove("open");cur=null;pend=null;$("dr-sheet").classList.remove("open");lockZoom(false)});
   drZoom.reset();
   drOrient(); drFit(); drHist();
+  setTimeout(()=>{if(DR.classList.contains("open")){drZoom.reset();drFit()}},400); // đợi trình duyệt thu nhỏ trang xong rồi canh lại
 }
+// khoá phóng to của trình duyệt (điện thoại): đặt tạm maximum-scale=1 thì trang tự về cỡ mặc định
+const VPM=document.querySelector('meta[name="viewport"]'), VP0=VPM?VPM.content:"";
+function lockZoom(on){ if(VPM) VPM.content=on?VP0+", maximum-scale=1, user-scalable=no":VP0 }
 const closeDraw=()=>ovClose("draw"); // đóng tạm: mở lại vẫn còn bản vẽ
 let handMode=false;
 const drZoom=makeZoom($("dr-area"),cv,{max:5,oneFingerPan:()=>handMode,
