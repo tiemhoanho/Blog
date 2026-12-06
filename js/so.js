@@ -256,10 +256,8 @@ function setEditable(){pagesEl.querySelectorAll(".board [data-f]").forEach(e=>e.
 
 /* ---------- tỉ lệ: cả cảnh luôn vừa khít màn hình (không cuộn) ---------- */
 let P, lastLay="";
-const zoomed=()=>!!(window.visualViewport&&window.visualViewport.scale>1.01); // người xem đang chụm hai ngón phóng to
 function layout(){
   const vv=window.visualViewport;
-  if(zoomed()&&lastLay) return; // đang phóng to: giữ nguyên bố cục, không tính lại / vẽ lại cả cuốn sổ mỗi khung hình
   // chiều cao thật sự nhìn thấy (trừ thanh địa chỉ / thanh điều hướng của điện thoại), không bị ảnh hưởng khi phóng to
   const vw=document.documentElement.clientWidth, mobile=vw<820;
   // trừ phần bị thanh điều hướng / thanh cử chỉ của điện thoại che ở đáy (safe area) và chừa thêm một chút cho chắc
@@ -282,14 +280,11 @@ function layout(){
 }
 addEventListener("resize",layout);
 // điện thoại: trang không được trôi xuống (lỡ trôi thì đưa về đầu)
-addEventListener("scroll",()=>{if(document.documentElement.classList.contains("fit")&&scrollY>0&&!zoomed()) scrollTo(0,0)},{passive:true});
+addEventListener("scroll",()=>{if(document.documentElement.classList.contains("fit")&&scrollY>0) scrollTo(0,0)},{passive:true});
 window.visualViewport?.addEventListener("resize",layout);
 // lớp chặn thứ hai cho trình duyệt không nghe viewport / touch-action: hai ngón ngoài ảnh và bảng vẽ thì không cho phóng trang
 document.addEventListener("touchmove",e=>{if(e.touches.length>1&&!e.target.closest(".rc-view,.zm-area,.dr-area,.dr-cv")) e.preventDefault()},{passive:false});
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest(".rc-view,.zm-area,.dr-area")) e.preventDefault()},{passive:false})); // Safari iPhone
-// đánh dấu "đang phóng to" để mở khoá kéo tự do (mặc định chỉ cho kéo xuống để làm mới trang)
-{const mark=()=>{const z=zoomed(),h=document.documentElement; if(h.classList.contains("vzoom")!==z){h.classList.toggle("vzoom",z); if(!z) layout()}};
- window.visualViewport?.addEventListener("resize",mark); window.visualViewport?.addEventListener("scroll",mark); addEventListener("touchend",()=>setTimeout(mark,350),{passive:true})}
 
 /* ---------- sang trang (không hiệu ứng) ---------- */
 function go(n){
@@ -305,7 +300,7 @@ addEventListener("keydown",e=>{
 });
 // vuốt trái / phải trên trang giấy để sang trang
 let sw=null, swiped=false;
-pagesEl.addEventListener("pointerdown",e=>{if(!editing&&!zoomed()) sw={x:e.clientX,y:e.clientY}}); // đang phóng to: kéo là để xem chỗ khác, không sang trang
+pagesEl.addEventListener("pointerdown",e=>{if(!editing) sw={x:e.clientX,y:e.clientY}});
 addEventListener("pointercancel",()=>{sw=null}); // trình duyệt nhận cử chỉ (vd. kéo xuống làm mới) thì bỏ vuốt
 // kéo xuống ở đầu trang để làm mới: tự làm, vì vài trình duyệt (Opera…) không làm mới được trang không cuộn
 {
@@ -313,7 +308,7 @@ addEventListener("pointercancel",()=>{sw=null}); // trình duyệt nhận cử c
   const show=(d,anim)=>{ptr.style.transition=anim?"translate .25s,opacity .25s":"none";
     ptr.style.translate=`0 ${Math.min(d,PULL+30)-60}px`;ptr.style.rotate=(d*3)+"deg";ptr.style.opacity=Math.min(1,d/50)};
   addEventListener("touchstart",e=>{
-    p0=null; if(editing||OV.length||zoomed()||e.touches.length!==1||scrollY>0||document.documentElement.scrollTop>0) return;
+    p0=null; if(editing||OV.length||e.touches.length!==1||scrollY>0||document.documentElement.scrollTop>0) return;
     if(e.target.closest(".draw,.zoom,.reader,.ask")) return;
     p0={x:e.touches[0].clientX,y:e.touches[0].clientY}; dy=0;
   },{passive:true});
@@ -740,15 +735,10 @@ async function openDraw(target){
     }
   }
   $("dr-paste").querySelector("span").textContent=drTarget?"Lưu vào tranh":"Dán vào sổ";
-  lockZoom(true); // trang đang chụm phóng to thì đưa về mặc định: bảng vẽ luôn mở ở cỡ chuẩn (bảng vẽ có phóng to riêng)
-  select(null); DR.classList.add("open"); ovOpen("draw",()=>{DR.classList.remove("open");cur=null;pend=null;$("dr-sheet").classList.remove("open");lockZoom(false)});
+  select(null); DR.classList.add("open"); ovOpen("draw",()=>{DR.classList.remove("open");cur=null;pend=null;$("dr-sheet").classList.remove("open")});
   drZoom.reset();
   drOrient(); drFit(); drHist();
-  setTimeout(()=>{if(DR.classList.contains("open")){drZoom.reset();drFit()}},400); // đợi trình duyệt thu nhỏ trang xong rồi canh lại
 }
-// khoá phóng to của trình duyệt (điện thoại): đặt tạm maximum-scale=1 thì trang tự về cỡ mặc định
-const VPM=document.querySelector('meta[name="viewport"]'), VP0=VPM?VPM.content:"";
-function lockZoom(on){ if(VPM) VPM.content=on?VP0+", maximum-scale=1, user-scalable=no":VP0 }
 const closeDraw=()=>ovClose("draw"); // đóng tạm: mở lại vẫn còn bản vẽ
 let handMode=false;
 const drZoom=makeZoom($("dr-area"),cv,{max:5,oneFingerPan:()=>handMode,
