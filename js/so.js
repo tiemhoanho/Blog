@@ -489,7 +489,17 @@ function bkMenu(){
     <button data-k="down">⤓ Tải bản sao lưu về máy<small>Một file chứa cả chữ lẫn ảnh</small></button>
     <button data-k="file">⤒ Mở bản sao lưu từ máy</button>
     <button data-k="hist">↺ Quay lại bản cũ<small>Máy chủ tự cất bản cũ mỗi lần sửa</small></button>
-    <button data-k="pw">🔑 Đổi mật khẩu</button></div>`;
+    <button data-k="pw">🔑 Đổi mật khẩu</button>
+    <button data-k="help">❓ Các nút dùng để làm gì</button></div>`;
+}
+const HELP=[["Bút chì","Vào / thoát chế độ sửa"],["Băng dính “Đang sửa”","Mở menu này"],["Xấp ảnh","Thêm ảnh"],["Tờ giấy trắng","Vẽ tay"],
+  ["Tập giấy nhớ","Thêm giấy nhớ (bấm tiếp để đổi màu)"],["Máy ảnh","Sang sổ bí mật / về sổ chính"],["Cục tẩy","Đăng xuất"],
+  ["× · ⟳","Xoá món · xoay"],["⤡ · ↔ · ↕","Đổi cỡ · kéo rộng · kéo dài"],["✎","Vẽ tiếp lên tranh vẽ tay"],
+  ["‹ ›","Sang trang (hoặc vuốt ngang)"],["+ · góc “Trang mới”","Thêm trang"],["Dời lên trước / ra sau","Đổi thứ tự trang"],["Bỏ trang trống","Xoá trang không còn gì"]];
+function showHelp(){
+  $("bk-q").textContent="Các nút dùng để làm gì";
+  $("bk-body").innerHTML=`<dl class="bk-help">${HELP.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    <div class="bk-list"><button data-k="menu">‹ Quay lại</button></div>`;
 }
 function showPw(){ // đổi mật khẩu của tài khoản đang đăng nhập
   $("bk-q").textContent="Đổi mật khẩu";
@@ -535,6 +545,7 @@ $("bk-body").onclick=async e=>{
   else if(k==="file") $("bk-file").click();
   else if(k==="hist") showHistory();
   else if(k==="pw") showPw();
+  else if(k==="help") showHelp();
   else if(k==="r") restoreVersion(+b.dataset.stt);
 };
 async function backupDownload(b){
