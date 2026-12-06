@@ -215,10 +215,13 @@
     background:var(--paper);border:1.5px solid #e2d6bf;box-shadow:0 4px 10px -4px rgba(0,0,0,.35);cursor:pointer;color:var(--ink)}
   .x:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   .page{display:flex;flex-direction:column;overflow:hidden;padding:0}
-  .pg-sc{overflow:auto;min-height:0;padding:64px 40px 44px}
+  .pg-sc{overflow:auto;min-height:0;padding:64px 40px 44px;
+    background-image:repeating-linear-gradient(transparent 0 35px,#e9dfc9 35px 36px);background-attachment:local} /* dòng kẻ cuộn cùng chữ */
+  .reader .page{background-image:none}
   .page .cover{position:relative;cursor:zoom-in}
   .rc-view{position:relative;overflow:hidden;touch-action:pan-y} /* chụm trên ảnh = phóng to ảnh, không phóng cả trang */
   .page .cover.zoomed .rc-view{touch-action:none}
+  html.vzoom .page .cover:not(.zoomed) .rc-view{touch-action:pan-x pan-y} /* đã phóng cả trang: kéo đi mọi hướng được, chụm vẫn là phóng ảnh */
   .rc-in{transform-origin:0 0}
   .rc-in img,.rc-in svg{pointer-events:none;user-select:none;-webkit-user-drag:none}
   .page .cover.zoomed{cursor:grab}
