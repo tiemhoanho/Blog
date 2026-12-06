@@ -177,7 +177,9 @@
   .mobile .label{font-size:20px}
   .mobile .photo .cap{font-size:25px}
   .mobile .sub{font-size:28px}
-  .mobile .about p{font-size:30px;line-height:46px}
+  /* điện thoại: dựng ở nửa bề rộng, chữ nửa cỡ rồi phóng đôi bằng transform → trông y như cỡ 30px rộng 650px,
+     nhưng trình duyệt (Opera…) thấy khối hẹp nên không tự phóng to chữ / xuống dòng lệch */
+  .mobile .about p{flex:none;width:325px;font-size:15px;line-height:23px;transform:scale(2);transform-origin:0 50%}
   .mobile footer{font-size:24px}
   .mobile .flower{width:140px;right:-24px;top:-64px}
 
