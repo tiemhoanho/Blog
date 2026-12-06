@@ -1,4 +1,5 @@
 /* Sổ của Mai — giao diện */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* Chrome Android: không tự phóng to chữ trong khối rộng */
   :root{--paper:#fbf6ea;--ink:#3a2c20;--soft:#7d6a55;--sun:#e8b23a;--navy:#2f3b5a}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:"Patrick Hand",cursive;color:var(--ink);min-height:100vh;overflow-x:hidden;
@@ -31,6 +32,8 @@
   /* ===== cuốn sổ: mỗi tờ giấy cố định 1000 × 1800 ===== */
   .book{position:absolute;width:1000px;height:1800px;z-index:0;touch-action:pan-y pinch-zoom} /* vuốt dọc = để trình duyệt làm mới trang; vuốt ngang = sang trang */
   .editing .book{touch-action:pinch-zoom} /* đang sửa: kéo đồ không làm mới trang nhầm */
+  /* đã chụm phóng to: được kéo đi mọi hướng để xem (đồ đang sửa vẫn kéo được vì .item tự chặn) */
+  html.fit.vzoom .stage,html.vzoom .book,html.vzoom .editing .book{touch-action:pan-x pan-y pinch-zoom}
   /* mép các trang bên dưới cho có độ dày */
   .book::before,.book::after{content:"";position:absolute;inset:0;border-radius:10px 18px 18px 10px;z-index:-1}
   .book::before{transform:translate(9px,9px);background:#e9dfcb;box-shadow:0 30px 60px -24px rgba(58,44,32,.7)}
@@ -214,7 +217,8 @@
   .page{display:flex;flex-direction:column;overflow:hidden;padding:0}
   .pg-sc{overflow:auto;min-height:0;padding:64px 40px 44px}
   .page .cover{position:relative;cursor:zoom-in}
-  .rc-view{position:relative;overflow:hidden}
+  .rc-view{position:relative;overflow:hidden;touch-action:pan-y} /* chụm trên ảnh = phóng to ảnh, không phóng cả trang */
+  .page .cover.zoomed .rc-view{touch-action:none}
   .rc-in{transform-origin:0 0}
   .rc-in img,.rc-in svg{pointer-events:none;user-select:none;-webkit-user-drag:none}
   .page .cover.zoomed{cursor:grab}

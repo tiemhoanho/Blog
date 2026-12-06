@@ -284,6 +284,9 @@ addEventListener("resize",layout);
 // điện thoại: trang không được trôi xuống (lỡ trôi thì đưa về đầu)
 addEventListener("scroll",()=>{if(document.documentElement.classList.contains("fit")&&scrollY>0&&!zoomed()) scrollTo(0,0)},{passive:true});
 window.visualViewport?.addEventListener("resize",layout);
+// đánh dấu "đang phóng to" để mở khoá kéo tự do (mặc định chỉ cho kéo xuống để làm mới trang)
+{const mark=()=>{const z=zoomed(),h=document.documentElement; if(h.classList.contains("vzoom")!==z){h.classList.toggle("vzoom",z); if(!z) layout()}};
+ window.visualViewport?.addEventListener("resize",mark); window.visualViewport?.addEventListener("scroll",mark); addEventListener("touchend",()=>setTimeout(mark,350),{passive:true})}
 
 /* ---------- sang trang (không hiệu ứng) ---------- */
 function go(n){
@@ -299,7 +302,7 @@ addEventListener("keydown",e=>{
 });
 // vuốt trái / phải trên trang giấy để sang trang
 let sw=null, swiped=false;
-pagesEl.addEventListener("pointerdown",e=>{if(!editing) sw={x:e.clientX,y:e.clientY}});
+pagesEl.addEventListener("pointerdown",e=>{if(!editing&&!zoomed()) sw={x:e.clientX,y:e.clientY}}); // đang phóng to: kéo là để xem chỗ khác, không sang trang
 addEventListener("pointercancel",()=>{sw=null}); // trình duyệt nhận cử chỉ (vd. kéo xuống làm mới) thì bỏ vuốt
 // kéo xuống ở đầu trang để làm mới: tự làm, vì vài trình duyệt (Opera…) không làm mới được trang không cuộn
 {
@@ -307,7 +310,7 @@ addEventListener("pointercancel",()=>{sw=null}); // trình duyệt nhận cử c
   const show=(d,anim)=>{ptr.style.transition=anim?"translate .25s,opacity .25s":"none";
     ptr.style.translate=`0 ${Math.min(d,PULL+30)-60}px`;ptr.style.rotate=(d*3)+"deg";ptr.style.opacity=Math.min(1,d/50)};
   addEventListener("touchstart",e=>{
-    p0=null; if(editing||OV.length||e.touches.length!==1||scrollY>0||document.documentElement.scrollTop>0) return;
+    p0=null; if(editing||OV.length||zoomed()||e.touches.length!==1||scrollY>0||document.documentElement.scrollTop>0) return;
     if(e.target.closest(".draw,.zoom,.reader,.ask")) return;
     p0={x:e.touches[0].clientX,y:e.touches[0].clientY}; dy=0;
   },{passive:true});
