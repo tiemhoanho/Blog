@@ -132,7 +132,7 @@ function ask(msg){return new Promise(res=>{const a=$("ask");$("ask-q").textConte
 // nên vuốt / bấm "quay lại" trên điện thoại chỉ đóng lớp đó chứ không thoát trang
 const OV=[];
 // đang mở lớp nổi (xem bài, xem ảnh, bảng vẽ, hộp hỏi…): khoá trang web phía sau, kéo trong lớp nổi không kéo theo trang
-const ovMark=()=>document.documentElement.classList.toggle("ov",OV.length>0);
+const ovMark=()=>document.documentElement.classList.toggle("ov",OV.some(o=>o.tag!=="secret")); // sổ bí mật là một trang, không phải lớp nổi: không khoá cuộn
 function ovOpen(tag,close){OV.push({tag,close});ovMark();try{history.pushState({ov:OV.length},"")}catch(e){}}
 function ovClose(tag){if(OV.length&&(!tag||OV[OV.length-1].tag===tag)) history.back()}
 const ovTop=()=>OV.length?OV[OV.length-1].tag:null;
