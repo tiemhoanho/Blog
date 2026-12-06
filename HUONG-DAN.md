@@ -138,7 +138,8 @@ Vào https://supabase.com/dashboard → chọn project của sổ.
 - **Đăng ký tài khoản mới:** đang **tắt** (Authentication → Sign In / Providers → "Allow new users to sign up"). Hãy để tắt.
 - **Dung lượng:** gói miễn phí có 500MB dữ liệu và 1GB ảnh, xem ở trang Usage. Mỗi ảnh khoảng 100–300KB.
 - **Ảnh đã xoá khỏi sổ vẫn còn trong kho**, để bản sao lưu và bản cũ còn thấy ảnh. Nếu sau này kho gần đầy thì nhờ dọn.
-- **Giữ project không bị tạm dừng:** đã nhờ cron-job.org tự đọc sổ 2 ngày một lần (xem "Việc định kỳ"). Thỉnh thoảng vào cron-job.org xem lệnh còn chạy (biểu tượng xanh).
+- **Giữ project không bị tạm dừng:** GitHub Actions trong kho Blog tự "gõ cửa" (đọc sổ) 2 ngày một lần, lệnh nằm ở `.github/workflows/go-cua.yml`. Xem nó chạy ở tab **Actions** trên GitHub → "Go cua Supabase" (dấu ✓ xanh là ổn). Bấm **Run workflow** để chạy thử bất cứ lúc nào.
+  - GitHub tự tắt lịch này nếu kho **60 ngày** không có thay đổi nào, và sẽ gửi email báo trước. Khi đó vào tab Actions bấm **Enable workflow**, hoặc sửa bất kỳ file nào trong kho.
 - ⚠️ **Gói miễn phí tự tạm dừng project nếu ít hoạt động khoảng 1 tuần.** Khi đó trang không tải được sổ. Cách xử lý:
   1. Vào dashboard, bấm **Restore project**.
   2. Chờ vài phút cho project chạy lại.
@@ -164,5 +165,5 @@ Vào https://supabase.com/dashboard → chọn project của sổ.
 ## Việc định kỳ
 
 - **Mỗi tháng:** tải bản sao lưu cả hai cuốn về máy.
-- **Mỗi tháng:** vào cron-job.org xem lệnh "Giu so cua Mai" còn chạy (biểu tượng xanh). Lệnh này tự đọc sổ 2 ngày một lần để Supabase không tạm dừng.
+- **Mỗi tháng:** vào tab **Actions** của kho Blog trên GitHub, xem "Go cua Supabase" vẫn có dấu ✓ xanh.
 - **Vài tháng một lần:** xem Usage trên Supabase.
