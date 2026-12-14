@@ -43,6 +43,8 @@ Việc có thể làm tiếp:
 
 - **Tách mã + mô tả ảnh (14.12.2026):** `js/so.js` đã tách thành 10 file theo chức năng (xem bảng trong HUONG-DAN.md mục 10; thứ tự `<script>` trong index.html phải giữ nguyên, `khoi-dong.js` cuối cùng). Bỏ 3 tranh vẽ tạm (mèo, đồi hướng dương, biển), 5 bài mẫu không dùng và `images/hoa-len.png` (dữ liệu vẫn ghi đường dẫn .png, `srcOf` đổi sang .jpg). Ảnh có thêm trường `alt` (mô tả cho người khiếm thị): nút **i** trên ảnh khi đang sửa, thêm ảnh mới thì tự hỏi; `altOf()` lấy mô tả → chú thích → "Ảnh"/"Tranh vẽ". `ask(câu, {value…})` giờ có kiểu ô nhập chữ. PDF hướng dẫn nút chưa có nút **i**.
 
+- **Mở lại phóng to trên điện thoại (14.12.2026):** bỏ `maximum-scale=1, user-scalable=no`; chụm hai ngón phóng cả trang, chạm đúp không phóng (`touch-action:manipulation`). Đã lưu ý các lỗi cũ khi phóng: (1) **chạy chữ / lệch dòng** — trình duyệt tự phóng chữ (Opera, Chrome Android) bị chặn bằng `text-size-adjust:100%` + `max-height:999999px` cho các khối chữ, đoạn cuối trang dựng nửa cỡ rồi `scale(2)`; (2) **sai bố cục / giật** — đang phóng (`visualViewport.scale>1.01`, lớp `html.vzoom`) thì `layout()` không tính lại, không ép cuộn về đầu, không vuốt sang trang, không kéo-làm-mới; thu nhỏ về mới canh lại; máy cảm ứng bỏ lớp hạt nhiễu và bớt bóng; (3) chụm trên ảnh đang xem / bảng vẽ chỉ phóng ảnh đó; mở bảng vẽ thì tạm khoá phóng trang (`lockZoom`) cho bảng vẽ luôn đúng cỡ.
+
 Yêu cầu tiếp theo của mình là: …
 
 ---

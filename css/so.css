@@ -1,6 +1,7 @@
 /* Sổ của Mai — giao diện */
   /* không cho phóng cả trang bằng hai ngón / chạm đúp, kể cả trình duyệt bỏ qua user-scalable=no (Opera); ảnh và bảng vẽ tự đặt riêng */
-  *{touch-action:pan-x pan-y}
+  /* cho chụm hai ngón phóng to cả trang; tắt chạm đúp phóng to (đỡ trễ khi bấm). Ảnh và bảng vẽ tự đặt riêng */
+  *{touch-action:manipulation}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* Chrome Android: không tự phóng to chữ trong khối rộng */
   :root{--paper:#fbf6ea;--ink:#3a2c20;--soft:#7d6a55;--sun:#e8b23a;--navy:#2f3b5a}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -26,7 +27,7 @@
   .reader,.pg-sc,.zoom,.ask,.draw{overscroll-behavior:contain}
   /* điện thoại: trên cuốn sổ chỉ cho kéo ngón tay xuống (để làm mới), không cho đẩy lên kéo trang xuống cuối */
   /* (pan-up = ngón tay kéo xuống, trang cuộn về phía đầu; pan-down mới là đẩy lên xem cuối trang) */
-  html.fit .stage{touch-action:pan-y;touch-action:pan-up} /* không phóng cả trang (như Facebook): chỉ ảnh mới phóng to được */
+  html.fit .stage{touch-action:pan-y pinch-zoom;touch-action:pan-up pinch-zoom} /* kéo xuống = làm mới trang; chụm = phóng to cả trang */
   html.fit body{display:grid;place-items:start center} /* điện thoại: sổ sát mép trên, chỗ dư để dưới đáy (không bị thanh trình duyệt che) */
 
   /* ===== khung cảnh: thiết kế cố định, thu nhỏ theo màn hình để tỉ lệ giống nhau ===== */
@@ -34,8 +35,10 @@
   .scene{position:absolute;top:0;left:0;transform-origin:0 0;--hs:calc(28px / var(--s,1))}
 
   /* ===== cuốn sổ: mỗi tờ giấy cố định 1000 × 1800 ===== */
-  .book{position:absolute;width:1000px;height:1800px;z-index:0;touch-action:pan-y} /* vuốt dọc = để trình duyệt làm mới trang; vuốt ngang = sang trang */
-  .editing .book{touch-action:none} /* đang sửa: kéo đồ không làm mới trang nhầm */
+  .book{position:absolute;width:1000px;height:1800px;z-index:0;touch-action:pan-y pinch-zoom} /* vuốt dọc = để trình duyệt làm mới trang; vuốt ngang = sang trang */
+  .editing .book{touch-action:pinch-zoom} /* đang sửa: kéo đồ không làm mới trang nhầm, vẫn chụm phóng to được */
+  /* đã chụm phóng to: được kéo đi mọi hướng để xem (đồ đang sửa vẫn kéo được vì .item tự chặn) */
+  html.fit.vzoom .stage,html.vzoom .book,html.vzoom .editing .book{touch-action:pan-x pan-y pinch-zoom}
   /* mép các trang bên dưới cho có độ dày */
   .book::before,.book::after{content:"";position:absolute;inset:0;border-radius:10px 18px 18px 10px;z-index:-1}
   .book::before{transform:translate(9px,9px);background:#e9dfcb;box-shadow:0 30px 60px -24px rgba(58,44,32,.7)}
@@ -221,6 +224,7 @@
   .page p{font-size:21px;line-height:36px;margin-bottom:12px;white-space:pre-wrap}
   /* trình duyệt có "ngắt dòng / phóng chữ khi zoom" (Opera, Chrome Android): khối có max-height thì không bị tự phóng chữ, chữ giữ đúng dòng kẻ */
   .page h2,.page .d,.page p,.about p,.item .txt,.item .cap,.item .label,.item small{max-height:999999px}
+  .book :is(h1,.sub,.tabs button,.pagehead,footer,footer *,.pg-tools button,.name),.hint,.ask-box :is(div,button,dt,dd,small,p){max-height:999999px}
   .x{position:absolute;top:10px;right:10px;z-index:5;width:44px;height:44px;border-radius:50%;font:inherit;font-size:30px;line-height:1;
     background:var(--paper);border:1.5px solid #e2d6bf;box-shadow:0 4px 10px -4px rgba(0,0,0,.35);cursor:pointer;color:var(--ink)}
   .x:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -231,6 +235,7 @@
   .page .cover{position:relative;cursor:zoom-in}
   .rc-view{position:relative;overflow:hidden;touch-action:pan-y} /* chụm trên ảnh = phóng to ảnh, không phóng cả trang */
   .page .cover.zoomed .rc-view{touch-action:none}
+  html.vzoom .page .cover:not(.zoomed) .rc-view{touch-action:pan-x pan-y} /* đã phóng cả trang: kéo đi mọi hướng được, chụm vẫn là phóng ảnh */
   .rc-in{transform-origin:0 0}
   .rc-in img,.rc-in svg{pointer-events:none;user-select:none;-webkit-user-drag:none}
   .page .cover.zoomed{cursor:grab}
