@@ -120,7 +120,14 @@
   .about{display:flex;gap:28px;align-items:center}
   .about .photo{width:170px;transform:rotate(-4deg);position:relative;flex:none}
   .about .photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-  .about p{flex:1;font-size:22px;line-height:36px}
+  .about p{flex:1;font-size:22px;line-height:36px;white-space:pre-line}
+  /* đang sửa: nút đổi ảnh / mô tả trên ảnh giới thiệu, chữ giới thiệu sửa trực tiếp */
+  .ab-btn{display:none;position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;font:600 calc(var(--hs) * .4)/1 sans-serif;
+    padding:calc(var(--hs) * .22) calc(var(--hs) * .38);border-radius:999px;border:1.5px solid #fff;background:rgba(47,59,90,.88);color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .editing .ab-btn,.editing .about .h{display:block}
+  .about .h-alt{top:calc(var(--hs) / -2 - 6px);left:auto;right:calc(var(--hs) / -2 - 6px)}
+  .editing .about [data-a]:empty::before{content:attr(data-ph);color:#b3a58f}
+  .editing .about [data-a]{outline:1.5px dashed rgba(47,59,90,.35);outline-offset:4px}
   footer{display:flex;justify-content:center;align-items:center;gap:14px;}
   footer .pg{font:inherit;font-size:30px;line-height:1;width:44px;height:44px;border:none;border-radius:50%;background:none;color:var(--soft);cursor:pointer;transition:.2s}
   footer .pg:hover:not(:disabled){background:rgba(125,106,85,.12);color:var(--ink)}

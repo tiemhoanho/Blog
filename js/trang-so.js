@@ -10,7 +10,7 @@ function makeItem(it){
   if(it.kind==="photo"){
     const t=document.createElement("span");t.className="tape t-"+(it.tape||"sun");d.append(t);
     const pic=document.createElement("div");pic.className="pic";
-    if(it.src){const im=new Image();im.src=srcOf(it.src);im.alt=altOf(it);im.draggable=false;pic.append(im)}
+    if(it.src){const im=new Image();im.loading="lazy";im.decoding="async";im.src=srcOf(it.src);im.alt=altOf(it);im.draggable=false;pic.append(im)}
     d.append(pic, field("span","cap","caption",it.caption,"Chú thích…"));
   }else{
     d.append(field("span","label","label",it.label,"Nhãn"), field("span","txt","text",it.text,"Viết gì đó…"), field("small","","date",it.date,"Ngày"));
@@ -40,7 +40,7 @@ function render(){
     const b=mk("board"); b.dataset.p=p;
     state.items.filter(i=>(i.page||0)===p).forEach(i=>b.append(makeItem(i)));
     sh.append(b);
-    if(p===0&&bookMode!=="secret") sh.append(ABOUT);
+    if(p===0&&bookMode!=="secret"){drawAbout();sh.append(ABOUT)}
     const ft=document.createElement("footer"), arrow=(t,to,lbl)=>{const b=document.createElement("button");b.className="pg";b.textContent=t;b.setAttribute("aria-label",lbl);
       if(to<0||to>=n) b.disabled=true; else b.onclick=()=>go(to); return b};
     const num=document.createElement("span"); num.textContent="Trang "+(p+1)+" / "+n;
@@ -66,7 +66,15 @@ function render(){
   idx=Math.min(idx,sheets.length-1); sheets[idx].classList.add("show");
   setEditable();
 }
-function setEditable(){pagesEl.querySelectorAll(".board [data-f]").forEach(e=>e.contentEditable=editing?"true":"false")}
+function setEditable(){pagesEl.querySelectorAll(".board [data-f], .about [data-a]").forEach(e=>e.contentEditable=editing?"true":"false")}
+// ảnh + lời giới thiệu cuối trang đầu
+const aboutOf=()=>({...ABOUT_MAC,...(state.about||{})});
+function drawAbout(){
+  const a=aboutOf(), im=$("ab-img"), src=srcOf(a.src);
+  if(im.getAttribute("src")!==src) im.src=src;
+  im.alt=(a.alt||"").trim()||(a.cap||"").trim()||"Ảnh";
+  for(const k of ["cap","text"]){const e=ABOUT.querySelector(`[data-a="${k}"]`); if(document.activeElement!==e&&e.textContent!==a[k]) e.textContent=a[k]}
+}
 
 /* ---------- tỉ lệ: cả cảnh luôn vừa khít màn hình (không cuộn) ---------- */
 let P, lastLay="";

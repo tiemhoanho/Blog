@@ -55,6 +55,10 @@ Bấm vào món đó để chọn. Quanh món hiện các nút:
 - **i** (ở ảnh và tranh) để viết mô tả ngắn cho ảnh. Người khiếm thị dùng máy đọc màn hình sẽ nghe được ảnh có gì. Thêm ảnh mới thì sổ tự hỏi mô tả, bỏ trống cũng được (khi đó dùng chú thích).
 - **Chữ** trên giấy nhớ và chú thích ảnh: bấm vào rồi gõ trực tiếp.
 
+### Ảnh và lời giới thiệu cuối trang đầu
+- Khi đang sửa, lời giới thiệu và chữ dưới ảnh ("em ✿") có viền gạch mờ: bấm vào rồi gõ trực tiếp. Muốn xuống dòng thì nhấn Enter.
+- Nút **Đổi ảnh** giữa tấm ảnh để chọn ảnh khác từ máy. Nút **i** ở góc ảnh để viết mô tả ảnh.
+
 ### Bảng vẽ
 - Có bút vẽ, bút dạ quang, cục tẩy, đổ màu, thanh chỉnh cỡ nét và 11 màu.
 - Hai nút mũi tên để hoàn tác / làm lại. "Xoá sạch" vẫn hoàn tác được.
@@ -116,12 +120,16 @@ Trước khi khôi phục, sổ luôn cất bản hiện tại vào lịch sử.
 |---|---|
 | `index.html` | Khung trang, chữ cố định, thẻ chia sẻ link |
 | `css/so.css` | Màu sắc, kích thước, vị trí |
-| `js/*.js` | Cách hoạt động, chia theo việc: `du-lieu.js` (có `CHU_KY` — chữ ký trên bàn), `may-chu.js` (lưu / tải), `chung.js`, `trang-so.js` (vẽ sổ, sang trang), `chinh-sua.js`, `sao-luu.js`, `so-bi-mat.js`, `bang-ve.js`, `xem-bai.js`, `khoi-dong.js` |
+| `js/*.js` | Cách hoạt động, chia theo việc: `du-lieu.js` (có `CHU_KY` — chữ ký trên bàn; đổi chữ ký thì đổi cả chữ sau `text=` ở dòng phông Great Vibes trong `index.html`), `may-chu.js` (lưu / tải), `chung.js`, `trang-so.js` (vẽ sổ, sang trang), `chinh-sua.js`, `sao-luu.js`, `so-bi-mat.js`, `bang-ve.js`, `xem-bai.js`, `khoi-dong.js` |
 | `images/` | Ảnh xem trước, biểu tượng, ảnh hoa len mẫu |
 | `supabase/*.sql` | Lệnh cài đặt máy chủ (đã chạy, chỉ chạy lại khi được dặn) |
+| `kiem-tra/kiem-tra.py` | Bài kiểm tra tự động (mở trang trong trình duyệt thật, dùng sổ mẫu, không đụng sổ thật) |
+| `.github/workflows/dang-trang.yml` | Mỗi lần đẩy lên: chạy bài kiểm tra, đạt thì mới đăng trang |
 
-- Sửa xong thì đưa lên GitHub (commit, push). Khoảng **1–2 phút** sau trang mới cập nhật.
-- Có sửa `css/so.css` hoặc file nào trong `js/` thì **tăng số `?v=`** ở các dòng tương ứng trong `index.html` (các file `js` dùng chung một số, đổi cả loạt cho chắc). Thứ tự các dòng `<script>` phải giữ nguyên, `khoi-dong.js` luôn ở cuối. Nếu không, trình duyệt có thể giữ bản cũ tới 10 phút.
+- Sửa xong thì đưa lên GitHub (commit, push). GitHub tự chạy **bài kiểm tra** (khoảng 2–3 phút). Đạt thì trang mới được đăng. Không đạt thì trang **giữ nguyên bản cũ**, xem lỗi ở tab **Actions** của repo (dòng có dấu ✗).
+- **Không cần tăng số `?v=` nữa**: lúc đăng, GitHub tự đổi số này theo mã commit.
+- Thêm file `js` mới thì thêm dòng `<script>` vào `index.html`. Thứ tự các dòng phải giữ nguyên, `khoi-dong.js` luôn ở cuối (bài kiểm tra sẽ báo nếu sai).
+- Chạy thử bài kiểm tra trên máy trước khi đẩy (nếu muốn): `pip install playwright`, `python -m playwright install chromium`, rồi `python kiem-tra/kiem-tra.py`.
 - Thấy trang chưa đổi thì nhấn **Ctrl+Shift+R** (máy tính), hoặc đóng hẳn tab rồi mở lại (điện thoại).
 
 ---

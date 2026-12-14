@@ -45,6 +45,10 @@ Việc có thể làm tiếp:
 
 - **Mở lại phóng to trên điện thoại (14.12.2026):** bỏ `maximum-scale=1, user-scalable=no`; chụm hai ngón phóng cả trang, chạm đúp không phóng (`touch-action:manipulation`). Đã lưu ý các lỗi cũ khi phóng: (1) **chạy chữ / lệch dòng** — trình duyệt tự phóng chữ (Opera, Chrome Android) bị chặn bằng `text-size-adjust:100%` + `max-height:999999px` cho các khối chữ, đoạn cuối trang dựng nửa cỡ rồi `scale(2)`; (2) **sai bố cục / giật** — đang phóng (`visualViewport.scale>1.01`, lớp `html.vzoom`) thì `layout()` không tính lại, không ép cuộn về đầu, không vuốt sang trang, không kéo-làm-mới; thu nhỏ về mới canh lại; máy cảm ứng bỏ lớp hạt nhiễu và bớt bóng; (3) chụm trên ảnh đang xem / bảng vẽ chỉ phóng ảnh đó; mở bảng vẽ thì tạm khoá phóng trang (`lockZoom`) cho bảng vẽ luôn đúng cỡ.
 
+- **Kiểm tra tự động + tự đăng (14.12.2026):** `kiem-tra/kiem-tra.py` (Playwright, 18 bài, sổ Supabase giả trong file, không ghi gì lên sổ thật). `.github/workflows/dang-trang.yml`: push main → kiểm tra → đạt thì đổi `?v=` theo SHA và đăng lên Pages (Pages phải để Source = GitHub Actions). Hộp hỏi bỏ qua bấm trong 450ms đầu: bài kiểm tra phải chờ (`HOP_HOI`). Vuốt trong bài kiểm tra dùng chạm CDP, không dùng chuột.
+- **Ảnh + lời giới thiệu cuối trang đầu sửa được:** lưu ở `state.about` `{src,alt,cap,text}` (mặc định `ABOUT_MAC` trong du-lieu.js), `drawAbout()` trong trang-so.js; merge3 gộp `about` (máy này không sửa thì theo máy kia); sao lưu có ảnh giới thiệu.
+- **Tải nhanh hơn:** bỏ phông Lora không dùng; Great Vibes chỉ tải các chữ của tên ký (`text=Oomaichua`); ảnh các món `loading=lazy` (trang 2 trở đi chỉ tải khi mở tới).
+
 Yêu cầu tiếp theo của mình là: …
 
 ---

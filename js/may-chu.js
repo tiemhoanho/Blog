@@ -30,7 +30,9 @@ function merge3(b,l,r){
     else if(li) {if(!bi||!same(li,bi)) out.push(li)}   // máy kia đã xoá: chỉ giữ nếu máy này mới thêm / vừa sửa
     else if(ri) {if(!bi||!same(ri,bi)) out.push(ri)}   // máy này đã xoá: chỉ giữ nếu máy kia mới thêm / vừa sửa
   }
-  return {...r,...l,pages:Math.max(l.pages||1,r.pages||1),items:out};
+  // ảnh + lời giới thiệu: máy này không sửa thì lấy của máy kia
+  const about=same(l.about,b&&b.about)?r.about:l.about;
+  return {...r,...l,pages:Math.max(l.pages||1,r.pages||1),items:out,...(about?{about}:{})};
 }
 let forceNext=false; // khôi phục bản sao lưu / bản cũ: cố ý ghi đè, không gộp
 async function flush(){

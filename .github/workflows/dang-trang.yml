@@ -1,0 +1,54 @@
+# Mỗi lần đẩy lên nhánh main: chạy bài kiểm tra tự động, đạt thì mới đăng trang lên GitHub Pages.
+# Lúc đăng, số ?v= của css/js trong index.html được tự đổi theo mã commit, nên không cần tăng tay nữa.
+# Cần bật một lần: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Kiem tra va dang trang
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:          # bấm chạy tay ở tab Actions
+permissions:
+  contents: read
+concurrency:
+  group: dang-trang
+  cancel-in-progress: true    # đẩy liên tiếp thì chỉ đăng bản mới nhất
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cai trinh duyet
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Chay bai kiem tra
+        run: python kiem-tra/kiem-tra.py
+
+  dang-trang:
+    needs: kiem-tra
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.dang.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Doi so phien ban css/js theo commit
+        run: |
+          V="${GITHUB_SHA::10}"
+          sed -E -i "s/\?v=[0-9A-Za-z]+/?v=${V}/g" index.html
+          grep -c "?v=${V}" index.html
+      - name: Gom file trang
+        run: rsync -a --exclude .git --exclude .github --exclude kiem-tra --exclude _site ./ _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: dang
+        uses: actions/deploy-pages@v4

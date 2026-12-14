@@ -22,8 +22,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Itim&family=Great+Vibes&family=Lora:ital@0;1&display=swap&subset=vietnamese" rel="stylesheet">
-<link rel="stylesheet" href="css/so.css?v=2026121403">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Itim&display=swap" rel="stylesheet">
+<!-- phông chữ ký chỉ tải đúng các chữ cái của tên ký (đổi CHU_KY trong js/du-lieu.js thì đổi cả chữ sau text= ở đây) -->
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&text=Oomaichua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/so.css?v=2026121404">
 </head>
 <body>
 <div id="safe-b" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden"></div>
@@ -136,8 +138,9 @@
     </header>
 
     <div class="about" id="about">
-      <div class="photo"><span class="tape t-sun"></span><img data-hoa alt="Hoa hướng dương móc len cài trên đầu đàn guitar"><span class="cap">em ✿</span></div>
-      <p>Xin chào! Em thích vẽ, móc len và chụp mấy thứ nhỏ xíu quanh mình. Cuốn sổ này là chỗ em dán hết mọi thứ vào — lộn xộn một chút nhưng là của em.</p>
+      <div class="photo"><span class="tape t-sun"></span><img data-hoa id="ab-img" alt="Hoa hướng dương móc len cài trên đầu đàn guitar"><span class="cap" id="ab-cap" data-a="cap" data-ph="Chú thích…">em ✿</span>
+        <button type="button" class="ab-btn ab-pic" id="ab-pic">Đổi ảnh</button><button type="button" class="h h-alt ab-alt" id="ab-alt" title="Mô tả ảnh" aria-label="Mô tả ảnh">i</button></div>
+      <p id="ab-text" data-a="text" data-ph="Viết vài dòng giới thiệu…">Xin chào! Em thích vẽ, móc len và chụp mấy thứ nhỏ xíu quanh mình. Cuốn sổ này là chỗ em dán hết mọi thứ vào — lộn xộn một chút nhưng là của em.</p>
     </div>
 </div>
 
@@ -240,15 +243,15 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <!-- mã trang chia theo chức năng; giữ đúng thứ tự này (khoi-dong.js luôn cuối). Sửa file nào thì tăng số ?v= của tất cả -->
-<script src="js/du-lieu.js?v=2026121403"></script>
-<script src="js/may-chu.js?v=2026121403"></script>
-<script src="js/chung.js?v=2026121403"></script>
-<script src="js/trang-so.js?v=2026121403"></script>
-<script src="js/chinh-sua.js?v=2026121403"></script>
-<script src="js/sao-luu.js?v=2026121403"></script>
-<script src="js/so-bi-mat.js?v=2026121403"></script>
-<script src="js/bang-ve.js?v=2026121403"></script>
-<script src="js/xem-bai.js?v=2026121403"></script>
-<script src="js/khoi-dong.js?v=2026121403"></script>
+<script src="js/du-lieu.js?v=2026121404"></script>
+<script src="js/may-chu.js?v=2026121404"></script>
+<script src="js/chung.js?v=2026121404"></script>
+<script src="js/trang-so.js?v=2026121404"></script>
+<script src="js/chinh-sua.js?v=2026121404"></script>
+<script src="js/sao-luu.js?v=2026121404"></script>
+<script src="js/so-bi-mat.js?v=2026121404"></script>
+<script src="js/bang-ve.js?v=2026121404"></script>
+<script src="js/xem-bai.js?v=2026121404"></script>
+<script src="js/khoi-dong.js?v=2026121404"></script>
 </body>
 </html>

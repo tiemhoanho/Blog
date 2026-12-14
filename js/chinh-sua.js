@@ -35,6 +35,25 @@ function select(d){
   pagesEl.querySelectorAll(".item.sel").forEach(x=>x.classList.remove("sel"));
   selected=d; if(d) d.classList.add("sel");
 }
+// ảnh cuối trang đầu: đổi ảnh, viết mô tả
+{
+  const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.hidden=true; document.body.append(inp);
+  $("ab-pic").onclick=()=>{if(editing) inp.click()};
+  inp.onchange=async()=>{
+    const f=inp.files[0]; inp.value=""; if(!f) return;
+    try{
+      say("đang tải ảnh lên…"); const src=await upload(await shrink(f));
+      const a={...aboutOf(),src,alt:""}; state.about=a; save(); drawAbout(); await askAboutAlt();
+    }catch(err){say("Không mở được ảnh "+f.name)}
+  };
+  $("ab-alt").onclick=()=>{if(editing) askAboutAlt()};
+}
+async function askAboutAlt(){
+  const a=aboutOf();
+  const v=await ask("Mô tả ngắn ảnh này (cho người khiếm thị nghe, có thể bỏ trống):",{value:a.alt||"",placeholder:"Ví dụ: Em đang móc len bên cửa sổ",yes:"Lưu",no:"Bỏ qua"});
+  if(v===null||v===(a.alt||"")) return;
+  state.about={...a,alt:v}; save(); drawAbout();
+}
 // hỏi mô tả ảnh (giúp người khiếm thị nghe được ảnh có gì); bỏ trống thì dùng chú thích
 async function askAlt(it){
   const v=await ask("Mô tả ngắn ảnh này (cho người khiếm thị nghe, có thể bỏ trống):",{value:it.alt||"",placeholder:"Ví dụ: Bó hoa cẩm chướng len màu hồng",yes:"Lưu",no:"Bỏ qua"});
@@ -78,6 +97,8 @@ addEventListener("pointerup",()=>{if(drag){drag=null;save()}});
 
 // sửa chữ trực tiếp trên giấy
 pagesEl.addEventListener("input",e=>{
+  const a=e.target.closest(".about [data-a]");
+  if(a){state.about={...aboutOf(),[a.dataset.a]:a.innerText.replace(/\n$/,"")}; save(); return}
   const f=e.target.closest("[data-f]"), d=e.target.closest(".item"); if(!f||!d) return;
   find(d.dataset.id)[f.dataset.f]=f.innerText.replace(/\n$/,""); save();
 });

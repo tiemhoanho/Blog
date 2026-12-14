@@ -49,7 +49,7 @@ $("bk-x").onclick=closeBk; BK.onclick=e=>{if(e.target===BK)closeBk()};
 const fmtTime=s=>{const d=new Date(s);return d.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"})+" lúc "+d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})};
 const sumOf=st=>`${st.items.length} món · ${Math.max(1,st.pages||1,...st.items.map(i=>(i.page||0)+1))} trang`;
 const blobToData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
-const fileSrcs=st=>[...new Set(st.items.map(i=>i.src).filter(s=>typeof s==="string"&&s&&!s.startsWith("data:")&&s!=="images/hoa-len.png"))];
+const fileSrcs=st=>[...new Set([...st.items.map(i=>i.src),st.about&&st.about.src].filter(s=>typeof s==="string"&&s&&!s.startsWith("data:")&&s!=="images/hoa-len.png"))];
 async function snapshotNow(){ // cất bản hiện tại vào lịch sử trước khi thay bằng bản khác
   try{await sb.from("sotay_lichsu").insert({sotay_id:rowId(),data:state})}catch(e){}
 }
@@ -95,7 +95,7 @@ $("bk-file").onchange=async e=>{
   if(!(await ask(`Thay cả cuốn sổ bằng bản sao lưu ${fmtTime(bkp.saved)} (${sumOf(bkp.state)})? Bản hiện tại vẫn được cất vào lịch sử.`))) return;
   say("đang khôi phục…");
   const st=structuredClone(bkp.state); let miss=0;
-  for(const it of st.items){ // ảnh trên mạng đã mất thì tải lại từ file sao lưu
+  for(const it of [...st.items,...(st.about?[st.about]:[])]){ // ảnh trên mạng đã mất thì tải lại từ file sao lưu
     if(!it.src||!bkp.files||!bkp.files[it.src]||await reachable(it.src)) continue;
     try{it.src=await upload(await (await fetch(bkp.files[it.src])).blob())}catch(x){miss++}
   }
