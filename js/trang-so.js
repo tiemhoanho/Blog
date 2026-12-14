@@ -1,5 +1,7 @@
 /* Sổ của Mai — Vẽ cuốn sổ: các món, trang, tỉ lệ vừa màn hình, sang trang, vuốt, kéo xuống làm mới */
 /* ---------- vẽ các món lên trang ---------- */
+// mô tả ảnh cho người dùng trình đọc màn hình (alt): mô tả riêng → chú thích → loại ảnh
+const altOf=it=>(it.alt||"").trim()||(it.caption||"").trim()||(it.type==="ve"?"Tranh vẽ":"Ảnh");
 function field(tag,cls,f,text,ph){const e=document.createElement(tag);e.className=cls;e.dataset.f=f;e.dataset.ph=ph;e.textContent=text||"";return e}
 function makeItem(it){
   const d=document.createElement("div");
@@ -8,13 +10,13 @@ function makeItem(it){
   if(it.kind==="photo"){
     const t=document.createElement("span");t.className="tape t-"+(it.tape||"sun");d.append(t);
     const pic=document.createElement("div");pic.className="pic";
-    if(it.src){const im=new Image();im.src=srcOf(it.src);im.alt=it.caption||"";im.draggable=false;pic.append(im)}
-    else pic.innerHTML=DRAW[it.art]||"";
+    if(it.src){const im=new Image();im.src=srcOf(it.src);im.alt=altOf(it);im.draggable=false;pic.append(im)}
     d.append(pic, field("span","cap","caption",it.caption,"Chú thích…"));
   }else{
     d.append(field("span","label","label",it.label,"Nhãn"), field("span","txt","text",it.text,"Viết gì đó…"), field("small","","date",it.date,"Ngày"));
   }
   for(const [c,s] of [["h-del","×"],["h-rot","⟳"],["h-size","⤡"],["h-w","↔"],["h-h","↕"]]){const h=document.createElement("span");h.className="h "+c;h.textContent=s;d.append(h)}
+  if(it.kind==="photo"){const h=document.createElement("span");h.className="h h-alt";h.textContent="i";h.title="Mô tả ảnh";d.append(h)} // mô tả ảnh (alt)
   if(it.kind==="photo"&&it.type==="ve"&&it.src){const h=document.createElement("span");h.className="h h-pen";h.textContent="✎";h.title="Vẽ tiếp";d.append(h)} // tranh vẽ: mở lại bảng vẽ để vẽ tiếp
   place(d,it);
   return d;

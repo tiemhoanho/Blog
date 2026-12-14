@@ -1,8 +1,13 @@
 /* Sổ của Mai — Dùng chung: hộp hỏi, lớp nổi + nút quay lại, phóng to / kéo, thông báo, biến trạng thái */
 const $=id=>document.getElementById(id);
 // hộp hỏi và thông báo ngay trong trang (trang trên web không được dùng confirm/alert)
-function ask(msg){return new Promise(res=>{const a=$("ask");$("ask-q").textContent=msg;a.classList.add("open");$("ask-yes").focus();
-  const done=v=>{a.classList.remove("open");$("ask-yes").onclick=$("ask-no").onclick=a.onclick=null;res(v)};
+// ask(câu hỏi) → true / false.  ask(câu hỏi, {value, placeholder, yes, no}) → hiện ô nhập chữ, trả về chữ đã gõ (bấm nút "không" thì null)
+function ask(msg,opt){return new Promise(res=>{const a=$("ask"), inp=$("ask-in"), text=!!opt;$("ask-q").textContent=msg;
+  inp.hidden=!text; if(text){inp.value=opt.value||"";inp.placeholder=opt.placeholder||""}
+  $("ask-yes").textContent=text&&opt.yes||"Đồng ý"; $("ask-no").textContent=text&&opt.no||"Thôi";
+  a.classList.add("open"); (text?inp:$("ask-yes")).focus();
+  const done=v=>{a.classList.remove("open");$("ask-yes").onclick=$("ask-no").onclick=a.onclick=inp.onkeydown=null;res(text?(v?inp.value.trim():null):v)};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();done(true)}};
   // trên điện thoại, lần chạm vừa mở hộp còn gửi theo một cú "click" ngay sau đó: bỏ qua các cú bấm trong 450ms đầu
   // để hộp không tự đóng (hay tự đồng ý) khi chưa kịp đọc
   const t0=performance.now(), fresh=()=>performance.now()-t0<450;

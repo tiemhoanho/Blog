@@ -5,7 +5,7 @@ pagesEl.addEventListener("click",e=>{
   if(editing||swiped) return;
   const d=e.target.closest(".item"); if(!d) return;
   const it=find(d.dataset.id), p=posts[it.post];
-  const art=it.kind==="photo"?(it.src?`<img src="${String(srcOf(it.src)).replace(/[&"<>]/g,c=>"&#"+c.charCodeAt(0)+";")}" alt="">`:DRAW[it.art]||""):"";
+  const art=it.kind==="photo"?(it.src?`<img src="${String(srcOf(it.src)).replace(/[&"<>]/g,c=>"&#"+c.charCodeAt(0)+";")}" alt="${altOf(it).replace(/[&"<>]/g,c=>"&#"+c.charCodeAt(0)+";")}">`:""):"";
   $("rc").innerHTML=art?`<div class="rc-view" id="rc-view"><div class="rc-in" id="rc-in">${art}</div></div>`:""; $("rc").style.display=art?"":"none";
   if(art) bindCoverZoom();
   const first=(it.text||"").split("\n")[0];

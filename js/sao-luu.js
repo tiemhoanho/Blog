@@ -15,7 +15,7 @@ function bkMenu(){
 }
 const HELP=[["Bút chì","Vào / thoát chế độ sửa"],["Băng dính “Đang sửa”","Mở menu này"],["Xấp ảnh","Thêm ảnh"],["Tờ giấy trắng","Vẽ tay"],
   ["Tập giấy nhớ","Thêm giấy nhớ (bấm tiếp để đổi màu)"],["Máy ảnh","Sang sổ bí mật / về sổ chính"],["Cục tẩy","Đăng xuất"],
-  ["× · ⟳","Xoá món · xoay"],["⤡ · ↔ · ↕","Đổi cỡ · kéo rộng · kéo dài"],["✎","Vẽ tiếp lên tranh vẽ tay"],
+  ["× · ⟳","Xoá món · xoay"],["⤡ · ↔ · ↕","Đổi cỡ · kéo rộng · kéo dài"],["✎","Vẽ tiếp lên tranh vẽ tay"],["i","Mô tả ảnh (cho người khiếm thị)"],
   ["‹ ›","Sang trang (hoặc vuốt ngang)"],["+ · góc “Trang mới”","Thêm trang"],["Dời lên trước / ra sau","Đổi thứ tự trang"],["Bỏ trang trống","Xoá trang không còn gì"]];
 function showHelp(){
   $("bk-q").textContent="Các nút dùng để làm gì";

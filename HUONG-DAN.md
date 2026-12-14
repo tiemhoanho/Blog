@@ -52,6 +52,7 @@ Bấm vào món đó để chọn. Quanh món hiện các nút:
 - **Góc dưới** để phóng to / thu nhỏ đều.
 - **↔ / ↕** để kéo riêng chiều ngang hoặc chiều dọc.
 - **✎** (chỉ có ở tranh vẽ tay) để mở lại bảng vẽ và vẽ tiếp lên tranh đó.
+- **i** (ở ảnh và tranh) để viết mô tả ngắn cho ảnh. Người khiếm thị dùng máy đọc màn hình sẽ nghe được ảnh có gì. Thêm ảnh mới thì sổ tự hỏi mô tả, bỏ trống cũng được (khi đó dùng chú thích).
 - **Chữ** trên giấy nhớ và chú thích ảnh: bấm vào rồi gõ trực tiếp.
 
 ### Bảng vẽ
@@ -115,12 +116,12 @@ Trước khi khôi phục, sổ luôn cất bản hiện tại vào lịch sử.
 |---|---|
 | `index.html` | Khung trang, chữ cố định, thẻ chia sẻ link |
 | `css/so.css` | Màu sắc, kích thước, vị trí |
-| `js/so.js` | Mọi cách hoạt động; đầu file có `CHU_KY` (chữ ký trên bàn) |
+| `js/*.js` | Cách hoạt động, chia theo việc: `du-lieu.js` (có `CHU_KY` — chữ ký trên bàn), `may-chu.js` (lưu / tải), `chung.js`, `trang-so.js` (vẽ sổ, sang trang), `chinh-sua.js`, `sao-luu.js`, `so-bi-mat.js`, `bang-ve.js`, `xem-bai.js`, `khoi-dong.js` |
 | `images/` | Ảnh xem trước, biểu tượng, ảnh hoa len mẫu |
 | `supabase/*.sql` | Lệnh cài đặt máy chủ (đã chạy, chỉ chạy lại khi được dặn) |
 
 - Sửa xong thì đưa lên GitHub (commit, push). Khoảng **1–2 phút** sau trang mới cập nhật.
-- Có sửa `css/so.css` hoặc `js/so.js` thì **tăng số `?v=`** ở hai dòng tương ứng trong `index.html`. Nếu không, trình duyệt có thể giữ bản cũ tới 10 phút.
+- Có sửa `css/so.css` hoặc file nào trong `js/` thì **tăng số `?v=`** ở các dòng tương ứng trong `index.html` (các file `js` dùng chung một số, đổi cả loạt cho chắc). Thứ tự các dòng `<script>` phải giữ nguyên, `khoi-dong.js` luôn ở cuối. Nếu không, trình duyệt có thể giữ bản cũ tới 10 phút.
 - Thấy trang chưa đổi thì nhấn **Ctrl+Shift+R** (máy tính), hoặc đóng hẳn tab rồi mở lại (điện thoại).
 
 ---

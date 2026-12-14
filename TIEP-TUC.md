@@ -41,6 +41,8 @@ Việc có thể làm tiếp:
 2. Đổi tên chữ ký, tên blog, phần giới thiệu, nội dung bài.
 3. ~~Lưu lên máy chủ + đăng nhập chủ sổ~~ (đã làm bằng Supabase).
 
+- **Tách mã + mô tả ảnh (14.12.2026):** `js/so.js` đã tách thành 10 file theo chức năng (xem bảng trong HUONG-DAN.md mục 10; thứ tự `<script>` trong index.html phải giữ nguyên, `khoi-dong.js` cuối cùng). Bỏ 3 tranh vẽ tạm (mèo, đồi hướng dương, biển), 5 bài mẫu không dùng và `images/hoa-len.png` (dữ liệu vẫn ghi đường dẫn .png, `srcOf` đổi sang .jpg). Ảnh có thêm trường `alt` (mô tả cho người khiếm thị): nút **i** trên ảnh khi đang sửa, thêm ảnh mới thì tự hỏi; `altOf()` lấy mô tả → chú thích → "Ảnh"/"Tranh vẽ". `ask(câu, {value…})` giờ có kiểu ô nhập chữ. PDF hướng dẫn nút chưa có nút **i**.
+
 Yêu cầu tiếp theo của mình là: …
 
 ---

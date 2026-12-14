@@ -35,6 +35,12 @@ function select(d){
   pagesEl.querySelectorAll(".item.sel").forEach(x=>x.classList.remove("sel"));
   selected=d; if(d) d.classList.add("sel");
 }
+// hỏi mô tả ảnh (giúp người khiếm thị nghe được ảnh có gì); bỏ trống thì dùng chú thích
+async function askAlt(it){
+  const v=await ask("Mô tả ngắn ảnh này (cho người khiếm thị nghe, có thể bỏ trống):",{value:it.alt||"",placeholder:"Ví dụ: Bó hoa cẩm chướng len màu hồng",yes:"Lưu",no:"Bỏ qua"});
+  if(v===null||v===(it.alt||"")) return;
+  it.alt=v; save(); const d=pagesEl.querySelector(`[data-id="${it.id}"] .pic img`); if(d) d.alt=altOf(it);
+}
 function removeItem(id){
   const it=find(id); state.items=state.items.filter(i=>i.id!==id); save(); render();
   // không xoá ảnh trên kho nữa: để bản sao lưu và các bản cũ trong lịch sử vẫn còn thấy ảnh
@@ -47,6 +53,7 @@ pagesEl.addEventListener("pointerdown",e=>{
   const it=find(d.dataset.id);
   if(e.target.classList.contains("h-del")){ask("Bỏ món này khỏi trang?").then(ok=>{if(ok)removeItem(it.id)});return}
   if(e.target.classList.contains("h-pen")){e.preventDefault();openDraw(it.id);return}
+  if(e.target.classList.contains("h-alt")){e.preventDefault();askAlt(it);return}
   const cl=e.target.classList, mode=cl.contains("h-rot")?"rot":cl.contains("h-size")?"size":cl.contains("h-w")?"w":cl.contains("h-h")?"h":"move";
   // món đã chọn + bấm vào chữ => sửa chữ, không kéo
   if(mode==="move"&&d.classList.contains("sel")&&e.target.closest("[data-f]")) return;
@@ -92,7 +99,8 @@ $("file").onchange=async e=>{
   for(const f of e.target.files){
     try{
       say("đang tải ảnh lên…"); const src=await upload(await shrink(f));
-      add({kind:"photo",type:addType,src,caption:"",tape:TAPES[Math.floor(Math.random()*4)],w:260,...spot(260)});
+      const it={kind:"photo",type:addType,src,caption:"",alt:"",tape:TAPES[Math.floor(Math.random()*4)],w:260,...spot(260)};
+      add(it); await askAlt(it);
     }catch(err){say("Không mở được ảnh "+f.name)}
   }
   e.target.value="";

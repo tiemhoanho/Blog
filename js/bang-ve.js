@@ -176,7 +176,7 @@ $("dr-paste").onclick=async()=>{
     const it=drTarget&&find(drTarget);
     closeDraw(); drReset();
     if(it){it.src=src; save(); render(); say("Đã lưu tranh vẽ tiếp ✿")} // giữ ảnh cũ trên kho cho lịch sử / bản sao lưu
-    else {add({kind:"photo",type:"ve",src,caption:"",tape:TAPES[Math.floor(Math.random()*4)],w,...spot(w)}); say("Đã dán tranh vào sổ ✿")}
+    else {add({kind:"photo",type:"ve",src,caption:"",alt:"Tranh vẽ tay",tape:TAPES[Math.floor(Math.random()*4)],w,...spot(w)}); say("Đã dán tranh vào sổ ✿")}
   }catch(err){say("Chưa dán được — thử lại nhé.")}
   b.disabled=false;
 };
